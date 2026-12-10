@@ -2,8 +2,6 @@ from django.db import models
 from django.contrib.auth.models import User as AuthUser
 
 # 1. Library User Model
-# এটি Django Authentication User নয়;
-# এটি আমাদের নিজস্ব SQL Table-এর সঙ্গে যুক্ত।
 
 class User(models.Model):
 
