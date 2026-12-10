@@ -1,0 +1,558 @@
+
+{% extends 'base.html' %}
+{% load humanize %}
+
+{% block title %}Admin Dashboard | WiseDom Library{% endblock %}
+
+{% block extra_css %}
+<style>
+    .dashboard-heading {
+        color: #173F35;
+    }
+
+    .admin-role-badge {
+        background: #E8F0EA;
+        color: #173F35;
+    }
+
+    .stat-icon-users {
+        background: #E8F0EA;
+        color: #173F35;
+    }
+
+    .stat-icon-books {
+        background: #F4F0E7;
+        color: #8A693B;
+    }
+
+    .stat-icon-members {
+        background: #E7F4EB;
+        color: #26734D;
+    }
+
+    .stat-icon-loans {
+        background: #F8F0E1;
+        color: #A47732;
+    }
+
+    .secondary-stat-value {
+        color: #173F35;
+    }
+
+    .analytics-metric {
+        background: #F4F0E7;
+        border: 1px solid #E9E3D7;
+    }
+
+    .analytics-metric strong {
+        color: #173F35;
+    }
+
+    .period-btn.active {
+        background: #173F35;
+        border-color: #173F35;
+        color: #FFFFFF;
+    }
+
+    .period-btn.active:hover {
+        background: #102F28;
+        border-color: #102F28;
+        color: #FFFFFF;
+    }
+
+    .dashboard-card .table tbody tr:last-child td {
+        border-bottom: 0;
+    }
+
+    @media (max-width: 575.98px) {
+        .analytics-metric {
+            padding: 10px !important;
+        }
+
+        .analytics-metric small {
+            font-size: .68rem;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<!-- PAGE HEADING -->
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+
+    <div>
+        <h2 class="fw-bold mb-1 dashboard-heading">
+           Welcome, {{ request.user.username }}!
+        </h2>
+        <p class="muted-text small mb-0">
+            Admin / Dashboard
+        </p>
+    </div>
+
+    <span class="badge rounded-pill px-3 py-2 admin-role-badge">
+        <i class="bi bi-shield-check me-1"></i>
+        Administrator
+    </span>
+
+</div>
+
+
+<!-- PRIMARY STATISTICS -->
+<div class="row g-3 mb-4">
+
+    <div class="col-6 col-xl-3">
+        <div class="dashboard-card h-100">
+            <div class="d-flex justify-content-between align-items-center gap-2">
+
+                <div>
+                    <div class="stat-label">Total Users</div>
+                    <div class="stat-value">
+                        {{ total_users|default:0|intcomma }}
+                    </div>
+                    <small class="muted-text">All registered accounts</small>
+                </div>
+
+                <div class="stat-icon stat-icon-users">
+                    <i class="bi bi-people"></i>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+
+    <div class="col-6 col-xl-3">
+        <div class="dashboard-card h-100">
+            <div class="d-flex justify-content-between align-items-center gap-2">
+
+                <div>
+                    <div class="stat-label">Total Books</div>
+                    <div class="stat-value">
+                        {{ total_books|default:0|intcomma }}
+                    </div>
+                    <small class="muted-text">
+                        {{ available_books }} available
+                    </small>
+                </div>
+
+                <div class="stat-icon stat-icon-books">
+                    <i class="bi bi-book"></i>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+
+    <div class="col-6 col-xl-3">
+        <div class="dashboard-card h-100">
+            <div class="d-flex justify-content-between align-items-center gap-2">
+
+                <div>
+                    <div class="stat-label">Total Members</div>
+                    <div class="stat-value">
+                        {{ total_members|default:0|intcomma }}
+                    </div>
+                    <small class="muted-text">Registered members</small>
+                </div>
+
+                <div class="stat-icon stat-icon-members">
+                    <i class="bi bi-person-check"></i>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+
+    <div class="col-6 col-xl-3">
+        <div class="dashboard-card h-100">
+            <div class="d-flex justify-content-between align-items-center gap-2">
+
+                <div>
+                    <div class="stat-label">Active Loans</div>
+                    <div class="stat-value">
+                        {{ active_loans|default:0|intcomma }}
+                    </div>
+                    <small class="muted-text">Currently issued</small>
+                </div>
+
+                <div class="stat-icon stat-icon-loans">
+                    <i class="bi bi-arrow-left-right"></i>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+</div>
+
+
+<!-- SECONDARY STATISTICS -->
+<div class="row g-3 mb-4">
+
+    <div class="col-6 col-lg-3">
+        <div class="dashboard-card h-100">
+            <div class="stat-label">Librarians</div>
+            <div class="fs-4 fw-bold mt-2 secondary-stat-value">
+                {{ total_librarians|default:0 }}
+            </div>
+        </div>
+    </div>
+
+
+    <div class="col-6 col-lg-3">
+        <div class="dashboard-card h-100">
+            <div class="stat-label">Administrators</div>
+            <div class="fs-4 fw-bold mt-2 secondary-stat-value">
+                {{ total_admins|default:0 }}
+            </div>
+        </div>
+    </div>
+
+
+    <div class="col-6 col-lg-3">
+        <div class="dashboard-card h-100">
+            <div class="stat-label">Overdue Loans</div>
+            <div class="fs-4 fw-bold mt-2 text-danger">
+                {{ overdue_loans|default:0 }}
+            </div>
+        </div>
+    </div>
+
+
+    <div class="col-6 col-lg-3">
+        <div class="dashboard-card h-100">
+            <div class="stat-label">Unpaid Fines</div>
+            <div class="fs-4 fw-bold mt-2 secondary-stat-value">
+                ৳{{ unpaid_fine_amount|default:0|floatformat:2|intcomma }}
+            </div>
+            <small class="muted-text">
+                {{ unpaid_fines_count|default:0 }} unpaid records
+            </small>
+        </div>
+    </div>
+
+</div>
+
+
+
+   
+
+<!-- RECENT MEMBERS AND BOOKS -->
+<div class="row g-4">
+
+    <!-- RECENT MEMBERS -->
+    <div class="col-12 col-xl-6">
+
+        <div class="dashboard-card h-100">
+
+            <div class="d-flex justify-content-between align-items-center gap-2 mb-3">
+
+                <h5 class="section-title mb-0">
+                    Recent Members
+                </h5>
+
+                <a href="{% url 'member_list' %}"
+                   class="btn btn-sm btn-outline-primary">
+                    View All
+                </a>
+
+            </div>
+
+
+            <div class="table-responsive">
+
+                <table class="table table-hover mb-0">
+
+                    <thead>
+                        <tr>
+                            <th>Member</th>
+                            <th>Joined</th>
+                            <th>Details</th>
+                        </tr>
+                    </thead>
+
+
+                    <tbody>
+
+                        {% for member in recent_members %}
+
+                        <tr>
+
+                            <td>
+                                <div class="fw-semibold">
+                                    {{ member.first_name }} {{ member.last_name }}
+                                </div>
+
+                                <small class="muted-text">
+                                    @{{ member.username }}
+                                </small>
+                            </td>
+
+                            <td>
+                                {{ member.date_joined|date:"d M Y" }}
+                            </td>
+
+                            <td>
+                                <a href="{% url 'user_detail' member.id %}"
+                                   class="btn btn-sm btn-outline-primary">
+                                    View
+                                </a>
+                            </td>
+
+                        </tr>
+
+                        {% empty %}
+
+                        <tr>
+                            <td colspan="3"
+                                class="text-center muted-text py-4">
+                                No members found.
+                            </td>
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- RECENT BOOKS -->
+    <div class="col-12 col-xl-6">
+
+        <div class="dashboard-card h-100">
+
+            <div class="d-flex justify-content-between align-items-center gap-2 mb-3">
+
+                <h5 class="section-title mb-0">
+                    Recent Books
+                </h5>
+
+                <a href="{% url 'book_list' %}"
+                   class="btn btn-sm btn-outline-primary">
+                    View All
+                </a>
+
+            </div>
+
+
+            <div class="table-responsive">
+
+                <table class="table table-hover mb-0">
+
+                    <thead>
+                        <tr>
+                            <th>Book</th>
+                            <th>Author</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+
+
+                    <tbody>
+
+                        {% for book in recent_books %}
+
+                        <tr>
+
+                            <td>
+                                <div class="fw-semibold">
+                                    {{ book.title }}
+                                </div>
+
+                                <small class="muted-text">
+                                    ID: {{ book.book_id }}
+                                </small>
+                            </td>
+
+                            <td>{{ book.author }}</td>
+
+                            <td>
+
+                                {% if book.availability_status == 'Available' %}
+
+                                    <span class="badge text-bg-success">
+                                        Available
+                                    </span>
+
+                                {% else %}
+
+                                    <span class="badge text-bg-secondary">
+                                        Unavailable
+                                    </span>
+
+                                {% endif %}
+
+                            </td>
+
+                        </tr>
+
+                        {% empty %}
+
+                        <tr>
+                            <td colspan="3"
+                                class="text-center muted-text py-4">
+                                No books found.
+                            </td>
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}
+
+
+{% block extra_js %}
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+
+    const dataElement = document.getElementById('analytics-data');
+    const canvas = document.getElementById('analyticsChart');
+
+    if (!dataElement || !canvas || typeof Chart === 'undefined') {
+        return;
+    }
+
+    const analytics = JSON.parse(dataElement.textContent);
+
+    const chart = new Chart(canvas, {
+
+        type: 'line',
+
+        data: {
+
+            labels: [
+                'New Members',
+                'Books Issued',
+                'Not Returned'
+            ],
+
+            datasets: [{
+
+                label: 'Library Activity',
+
+                data: [
+                    analytics.today.new_members,
+                    analytics.today.books_issued,
+                    analytics.today.not_returned
+                ],
+
+                borderColor: '#173F35',
+                backgroundColor: 'rgba(23, 63, 53, 0.12)',
+                fill: true,
+                tension: 0.35,
+                borderWidth: 2.5,
+                pointRadius: 5,
+                pointBackgroundColor: '#173F35',
+                pointBorderColor: '#FFFFFF',
+                pointBorderWidth: 2
+
+            }]
+
+        },
+
+        options: {
+
+            responsive: true,
+            maintainAspectRatio: false,
+
+            plugins: {
+                legend: {
+                    display: false
+                }
+            },
+
+            scales: {
+
+                x: {
+                    grid: {
+                        display: false
+                    }
+                },
+
+                y: {
+                    beginAtZero: true,
+                    ticks: {
+                        precision: 0
+                    },
+                    grid: {
+                        color: '#EAEDE7'
+                    }
+                }
+
+            }
+
+        }
+
+    });
+
+
+    /* ANALYTICS PERIOD FILTER */
+
+    document.querySelectorAll('.period-btn').forEach(function (button) {
+
+        button.addEventListener('click', function () {
+
+            const period = this.dataset.period;
+            const values = analytics[period];
+
+            if (!values) {
+                return;
+            }
+
+            document.querySelectorAll('.period-btn').forEach(function (item) {
+                item.classList.remove('active');
+            });
+
+            this.classList.add('active');
+
+
+            document.getElementById('newMembersValue').textContent =
+                values.new_members;
+
+            document.getElementById('booksIssuedValue').textContent =
+                values.books_issued;
+
+            document.getElementById('notReturnedValue').textContent =
+                values.not_returned;
+
+
+            chart.data.datasets[0].data = [
+                values.new_members,
+                values.books_issued,
+                values.not_returned
+            ];
+
+            chart.update();
+
+        });
+
+    });
+
+});
+</script>
+
+{% endblock %}

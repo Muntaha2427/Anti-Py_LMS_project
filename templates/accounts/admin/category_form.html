@@ -1,0 +1,271 @@
+
+{% extends 'base.html' %}
+
+{% block title %}{{ page_title }} | WiseDom Library{% endblock %}
+
+{% block extra_css %}
+<style>
+    .category-form-page {
+        width: 100%;
+        max-width: 850px;
+        margin: 0 auto;
+    }
+
+    .category-form-heading {
+        color: #173F35;
+        font-weight: 800;
+        letter-spacing: -0.4px;
+    }
+
+    .category-form-subtitle {
+        color: #68736D;
+        font-size: 0.9rem;
+    }
+
+    .category-back-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        color: #245B4B;
+        font-size: 0.87rem;
+        font-weight: 650;
+        text-decoration: none;
+        transition: color 0.2s;
+    }
+
+    .category-back-link:hover {
+        color: #102F28;
+    }
+
+    .category-form-card {
+        background: #FFFFFF;
+        border: 1px solid #E5E7E1;
+        border-radius: 14px;
+        overflow: hidden;
+        box-shadow: 0 5px 22px rgba(23, 63, 53, 0.06);
+    }
+
+    .category-form-card-header {
+        padding: 19px 25px;
+        background: #F4F0E7;
+        border-bottom: 1px solid #E5E7E1;
+    }
+
+    .category-form-card-header h3 {
+        color: #173F35;
+        font-size: 1rem;
+        font-weight: 750;
+        margin: 0;
+    }
+
+    .category-form-card-body {
+        padding: 27px;
+    }
+
+    .category-form-page .form-label {
+        color: #252A27;
+        font-size: 0.87rem;
+        font-weight: 650;
+        margin-bottom: 8px;
+    }
+
+    .category-form-page .form-control {
+        min-height: 46px;
+        padding: 11px 13px;
+        border: 1px solid #DCE3DC;
+        border-radius: 8px;
+        background: #FAF8F2;
+        color: #252A27;
+        font-size: 0.9rem;
+        box-shadow: none;
+        transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .category-form-page textarea.form-control {
+        min-height: 125px;
+        resize: vertical;
+    }
+
+    .category-form-page .form-control:focus {
+        background: #FFFFFF;
+        border-color: #245B4B;
+        box-shadow: 0 0 0 3px rgba(36, 91, 75, 0.12);
+    }
+
+    .category-form-page .form-control::placeholder {
+        color: #9AA39C;
+    }
+
+    .category-form-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        padding-top: 21px;
+        margin-top: 25px;
+        border-top: 1px solid #E5E7E1;
+    }
+
+    .category-save-btn,
+    .category-cancel-btn {
+        min-height: 43px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        padding: 10px 21px;
+        border-radius: 8px;
+        font-size: 0.87rem;
+        font-weight: 650;
+    }
+
+    .category-save-btn {
+        background: #173F35;
+        border: 1px solid #173F35;
+        color: #FFFFFF;
+    }
+
+    .category-save-btn:hover {
+        background: #245B4B;
+        border-color: #245B4B;
+        color: #FFFFFF;
+    }
+
+    .category-cancel-btn {
+        background: #FFFFFF;
+        border: 1px solid #D5DDD6;
+        color: #3E4942;
+        text-decoration: none;
+    }
+
+    .category-cancel-btn:hover {
+        background: #F4F0E7;
+        color: #173F35;
+        border-color: #B8C8BC;
+    }
+
+    @media (max-width: 575.98px) {
+        .category-form-card-body {
+            padding: 19px 16px;
+        }
+
+        .category-form-card-header {
+            padding: 17px;
+        }
+
+        .category-form-actions {
+            flex-direction: column;
+        }
+
+        .category-form-actions .btn,
+        .category-form-actions a {
+            width: 100%;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<div class="category-form-page">
+
+    <!-- PAGE HEADING -->
+    <div class="mb-4">
+
+        <a href="{% url 'category_list' %}" class="category-back-link">
+            <i class="bi bi-arrow-left"></i>
+            Back to Categories
+        </a>
+
+        <h1 class="category-form-heading h2 mt-3 mb-1">
+            {{ page_title }}
+        </h1>
+
+        <p class="category-form-subtitle mb-0">
+            Enter the category information below.
+        </p>
+
+    </div>
+
+
+    <!-- CATEGORY FORM CARD -->
+    <div class="category-form-card">
+
+        <div class="category-form-card-header">
+            <h3>
+                <i class="bi bi-tags me-2"></i>
+                Category Information
+            </h3>
+        </div>
+
+        <div class="category-form-card-body">
+
+            <form method="post">
+
+                {% csrf_token %}
+
+                <div class="mb-4">
+
+                    <label class="form-label">
+                        Category Name
+                        <span class="text-danger">*</span>
+                    </label>
+
+                    <input
+                        type="text"
+                        name="category_name"
+                        class="form-control"
+                        maxlength="100"
+                        value="{{ category.category_name|default:'' }}"
+                        placeholder="e.g. Science Fiction"
+                        required
+                    >
+
+                    <div class="form-text mt-2">
+                        Enter a clear and recognizable category name.
+                    </div>
+
+                </div>
+
+
+                <div class="mb-3">
+
+                    <label class="form-label">
+                        Description
+                    </label>
+
+                    <textarea
+                        name="description"
+                        class="form-control"
+                        rows="4"
+                        placeholder="Describe this category..."
+                    >{{ category.description|default:'' }}</textarea>
+
+                </div>
+
+
+                <!-- ACTION BUTTONS -->
+                <div class="category-form-actions">
+
+                    <button type="submit" class="btn category-save-btn">
+                        <i class="bi bi-check-lg"></i>
+                        Save Category
+                    </button>
+
+                    <a
+                        href="{% url 'category_list' %}"
+                        class="btn category-cancel-btn"
+                    >
+                        Cancel
+                    </a>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

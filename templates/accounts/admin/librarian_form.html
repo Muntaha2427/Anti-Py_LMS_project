@@ -1,0 +1,312 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Add Librarian | WiseDom Library{% endblock %}
+
+{% block extra_css %}
+<style>
+    .librarian-form-page {
+        width: 100%;
+        max-width: 900px;
+        margin: 0 auto;
+    }
+
+    .librarian-heading {
+        color: #173F35;
+        font-weight: 800;
+        letter-spacing: -0.4px;
+    }
+
+    .librarian-subtitle {
+        color: #68736D;
+        font-size: 0.9rem;
+    }
+
+    .librarian-back-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        color: #245B4B;
+        font-size: 0.87rem;
+        font-weight: 650;
+        text-decoration: none;
+    }
+
+    .librarian-back-link:hover {
+        color: #102F28;
+    }
+
+    .librarian-form-card {
+        background: #FFFFFF;
+        border: 1px solid #E5E7E1;
+        border-radius: 14px;
+        overflow: hidden;
+        box-shadow: 0 5px 22px rgba(23, 63, 53, 0.06);
+    }
+
+    .librarian-form-card-header {
+        padding: 19px 27px;
+        background: #F4F0E7;
+        border-bottom: 1px solid #E5E7E1;
+    }
+
+    .librarian-form-card-header h3 {
+        color: #173F35;
+        font-size: 1rem;
+        font-weight: 750;
+        margin: 0;
+    }
+
+    .librarian-form-card-body {
+        padding: 28px;
+    }
+
+    .librarian-form-page .form-label {
+        display: block;
+        color: #252A27;
+        font-size: 0.86rem;
+        font-weight: 650;
+        margin-bottom: 8px;
+    }
+
+    .librarian-form-page .form-control {
+        width: 100%;
+        height: 46px;
+        padding: 10px 13px;
+        border: 1px solid #DCE3DC;
+        border-radius: 8px;
+        background: #FAF8F2;
+        color: #252A27;
+        font-size: 0.9rem;
+        box-shadow: none;
+        transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .librarian-form-page textarea.form-control {
+        height: 90px;
+        min-height: 90px;
+        resize: vertical;
+    }
+
+    .librarian-form-page .form-control:focus {
+        background: #FFFFFF;
+        border-color: #245B4B;
+        box-shadow: 0 0 0 3px rgba(36, 91, 75, 0.12);
+    }
+
+    .librarian-form-page .form-control::placeholder {
+        color: #9AA39C;
+    }
+
+    .librarian-form-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: 27px;
+        padding-top: 22px;
+        border-top: 1px solid #E5E7E1;
+    }
+
+    .librarian-create-btn,
+    .librarian-cancel-btn {
+        min-width: 145px;
+        min-height: 44px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        padding: 10px 19px;
+        border-radius: 8px;
+        font-size: 0.87rem;
+        font-weight: 650;
+    }
+
+    .librarian-create-btn {
+        background: #173F35;
+        border: 1px solid #173F35;
+        color: #FFFFFF;
+    }
+
+    .librarian-create-btn:hover {
+        background: #245B4B;
+        border-color: #245B4B;
+        color: #FFFFFF;
+    }
+
+    .librarian-cancel-btn {
+        background: #FFFFFF;
+        border: 1px solid #D5DDD6;
+        color: #3E4942;
+        text-decoration: none;
+    }
+
+    .librarian-cancel-btn:hover {
+        background: #F4F0E7;
+        color: #173F35;
+        border-color: #B8C8BC;
+    }
+
+    @media (max-width: 575.98px) {
+        .librarian-form-card-header {
+            padding: 17px;
+        }
+
+        .librarian-form-card-body {
+            padding: 18px 16px;
+        }
+
+        .librarian-form-actions {
+            flex-direction: column;
+        }
+
+        .librarian-form-actions .btn,
+        .librarian-form-actions a {
+            width: 100%;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<div class="librarian-form-page">
+
+    <!-- PAGE HEADING -->
+    <div class="mb-4">
+
+        <a href="{% url 'user_list' %}" class="librarian-back-link">
+            <i class="bi bi-arrow-left"></i>
+            Back to Users
+        </a>
+
+        <h1 class="librarian-heading h2 mt-3 mb-1">
+            Create Librarian Account
+        </h1>
+
+        <p class="librarian-subtitle mb-0">
+            Add a staff member to manage library operations.
+        </p>
+
+    </div>
+
+
+    <!-- FORM CARD -->
+    <div class="librarian-form-card">
+
+        <div class="librarian-form-card-header">
+            <h3>
+                <i class="bi bi-person-plus me-2"></i>
+                Librarian Information
+            </h3>
+        </div>
+
+        <div class="librarian-form-card-body">
+
+            <form method="post">
+
+                {% csrf_token %}
+
+                <div class="row g-3">
+
+                    <div class="col-12 col-md-6">
+                        <label class="form-label">First Name</label>
+                        <input
+                            type="text"
+                            name="first_name"
+                            class="form-control"
+                        >
+                    </div>
+
+                    <div class="col-12 col-md-6">
+                        <label class="form-label">Last Name</label>
+                        <input
+                            type="text"
+                            name="last_name"
+                            class="form-control"
+                        >
+                    </div>
+
+                    <div class="col-12 col-md-6">
+                        <label class="form-label">Username</label>
+                        <input
+                            type="text"
+                            name="username"
+                            class="form-control"
+                            autocomplete="username"
+                            required
+                        >
+                    </div>
+
+                    <div class="col-12 col-md-6">
+                        <label class="form-label">Email Address</label>
+                        <input
+                            type="email"
+                            name="email"
+                            class="form-control"
+                            autocomplete="email"
+                            required
+                        >
+                    </div>
+
+                    <div class="col-12">
+                        <label class="form-label">Address</label>
+                        <textarea
+                            name="address"
+                            class="form-control"
+                            rows="2"
+                        ></textarea>
+                    </div>
+
+                    <div class="col-12 col-md-6">
+                        <label class="form-label">Password</label>
+                        <input
+                            type="password"
+                            name="password"
+                            class="form-control"
+                            minlength="8"
+                            autocomplete="new-password"
+                            required
+                        >
+                    </div>
+
+                    <div class="col-12 col-md-6">
+                        <label class="form-label">Confirm Password</label>
+                        <input
+                            type="password"
+                            name="confirm_password"
+                            class="form-control"
+                            minlength="8"
+                            autocomplete="new-password"
+                            required
+                        >
+                    </div>
+
+                </div>
+
+
+                <!-- ACTION BUTTONS -->
+                <div class="librarian-form-actions">
+
+                    <button type="submit" class="btn librarian-create-btn">
+                        <i class="bi bi-person-check"></i>
+                        Create Librarian
+                    </button>
+
+                    <a
+                        href="{% url 'user_list' %}"
+                        class="btn librarian-cancel-btn"
+                    >
+                        Cancel
+                    </a>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

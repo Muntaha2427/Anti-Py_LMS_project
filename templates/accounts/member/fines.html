@@ -1,0 +1,330 @@
+
+{% extends 'base.html' %}
+
+{% block title %}My Fines | WiseDom Library{% endblock %}
+
+{% block extra_css %}
+<style>
+    .member-fines-page {
+        width: 100%;
+        max-width: 1350px;
+        margin: 0 auto;
+        padding: 28px 18px 40px;
+    }
+
+    .fines-page-heading {
+        color: #173F35;
+        font-size: 27px;
+        font-weight: 750;
+        margin-bottom: 6px;
+    }
+
+    .fines-page-subtitle {
+        color: #68736D;
+        font-size: 14px;
+        margin: 0;
+        line-height: 1.6;
+    }
+
+    .fines-card {
+        width: 100%;
+        background: #FFFFFF;
+        border: 1px solid #E5E7E1;
+        border-radius: 13px;
+        box-shadow: 0 4px 16px rgba(23, 63, 53, .055);
+        overflow: hidden;
+    }
+
+    .fines-card-header {
+        min-height: 76px;
+        padding: 17px 21px;
+        background: #FAF8F2;
+        border-bottom: 1px solid #E5E7E1;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+    }
+
+    .fines-section-title {
+        color: #173F35;
+        font-size: 16px;
+        font-weight: 750;
+        margin: 0 0 4px;
+    }
+
+    .fines-section-subtitle {
+        color: #68736D;
+        font-size: 12px;
+        margin: 0;
+    }
+
+    .fines-table {
+        width: 100%;
+        min-width: 900px;
+        margin: 0;
+    }
+
+    .fines-table thead th {
+        height: 52px;
+        padding: 12px 14px;
+        background: #F4F0E7;
+        color: #53645B;
+        border-bottom: 1px solid #E5E7E1;
+        font-size: 10px;
+        font-weight: 750;
+        letter-spacing: .35px;
+        text-transform: uppercase;
+        white-space: nowrap;
+        vertical-align: middle;
+    }
+
+    .fines-table tbody td {
+        min-height: 68px;
+        height: 68px;
+        padding: 12px 14px;
+        color: #3D4841;
+        border-color: #EEF0EB;
+        font-size: 12px;
+        vertical-align: middle;
+    }
+
+    .fines-table tbody tr:hover {
+        background: #FAF8F2;
+    }
+
+    .fine-id {
+        color: #173F35;
+        font-weight: 750;
+        white-space: nowrap;
+    }
+
+    .fine-book-title {
+        min-width: 140px;
+        max-width: 260px;
+        color: #252A27;
+        font-weight: 650;
+        line-height: 1.5;
+    }
+
+    .fine-amount {
+        color: #173F35;
+        font-size: 13px;
+        font-weight: 800;
+        white-space: nowrap;
+    }
+
+    .fine-reason {
+        min-width: 120px;
+        max-width: 220px;
+        color: #53645B;
+        line-height: 1.5;
+    }
+
+    .fine-date {
+        white-space: nowrap;
+        font-size: 11px;
+    }
+
+    .fine-status {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 5px;
+        padding: 6px 11px;
+        border-radius: 30px;
+        font-size: 10px;
+        font-weight: 750;
+        white-space: nowrap;
+    }
+
+    .fine-status-paid {
+        background: #E7F5EB;
+        color: #16713B;
+    }
+
+    .fine-status-unpaid {
+        background: #FCE9E7;
+        color: #B42318;
+    }
+
+    .fine-no-date {
+        color: #9BA39D;
+        font-size: 15px;
+    }
+
+    .fines-empty-state {
+        padding: 55px 20px !important;
+        text-align: center;
+        color: #68736D !important;
+    }
+
+    .fines-empty-icon {
+        width: 54px;
+        height: 54px;
+        margin: 0 auto 13px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 50%;
+        background: #E8F0EA;
+        color: #173F35;
+        font-size: 25px;
+    }
+
+    .fines-empty-state h3 {
+        color: #173F35;
+        font-size: 15px;
+        font-weight: 750;
+        margin-bottom: 6px;
+    }
+
+    .fines-empty-state p {
+        color: #68736D;
+        font-size: 12px;
+        margin: 0;
+    }
+
+    @media (max-width: 767px) {
+        .member-fines-page {
+            padding: 20px 12px 30px;
+        }
+
+        .fines-page-heading {
+            font-size: 23px;
+        }
+
+        .fines-card-header {
+            min-height: 70px;
+            padding: 15px 16px;
+        }
+
+        .fines-table {
+            min-width: 850px;
+        }
+    }
+
+    @media (max-width: 380px) {
+        .member-fines-page {
+            padding-left: 9px;
+            padding-right: 9px;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="member-fines-page">
+
+    <!-- Page Heading -->
+    <div class="mb-4">
+        <h1 class="fines-page-heading">My Fines</h1>
+        <p class="fines-page-subtitle">
+            View fines associated with your borrowing records.
+        </p>
+    </div>
+
+    <!-- Fine History -->
+    <div class="fines-card">
+
+        <div class="fines-card-header">
+            <h2 class="fines-section-title">
+                <i class="bi bi-receipt me-2"></i>
+                Fine History
+            </h2>
+            <p class="fines-section-subtitle">
+                Your personal fine records
+            </p>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table table-hover align-middle fines-table">
+                <thead>
+                    <tr>
+                        <th>Fine ID</th>
+                        <th>Book</th>
+                        <th>Amount</th>
+                        <th>Reason</th>
+                        <th>Created Date</th>
+                        <th>Payment Status</th>
+                        <th>Paid Date</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for fine in fines %}
+                    <tr>
+                        <td>
+                            <span class="fine-id">#{{ fine.fine_id }}</span>
+                        </td>
+
+                        <td>
+                            <div class="fine-book-title">
+                                {{ fine.loan.book.title }}
+                            </div>
+                        </td>
+
+                        <td>
+                            <span class="fine-amount">
+                                ৳{{ fine.fine_amount }}
+                            </span>
+                        </td>
+
+                        <td>
+                            <div class="fine-reason">
+                                {{ fine.reason|default:"Late return" }}
+                            </div>
+                        </td>
+
+                        <td>
+                            <span class="fine-date">
+                                {{ fine.created_at|date:"d M Y" }}
+                            </span>
+                        </td>
+
+                        <td>
+                            {% if fine.payment_status == 'Paid' %}
+                                <span class="fine-status fine-status-paid">
+                                    <i class="bi bi-check-circle"></i>
+                                    Paid
+                                </span>
+                            {% else %}
+                                <span class="fine-status fine-status-unpaid">
+                                    <i class="bi bi-exclamation-circle"></i>
+                                    Unpaid
+                                </span>
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            {% if fine.paid_at %}
+                                <span class="fine-date">
+                                    {{ fine.paid_at|date:"d M Y" }}
+                                </span>
+                            {% else %}
+                                <span class="fine-no-date">—</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+
+                    {% empty %}
+                    <tr>
+                        <td colspan="7" class="fines-empty-state">
+                            <div class="fines-empty-icon">
+                                <i class="bi bi-check-lg"></i>
+                            </div>
+
+                            <h3>No fines recorded</h3>
+
+                            <p>
+                                You currently have no fine records.
+                            </p>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+    </div>
+</div>
+{% endblock %}

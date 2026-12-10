@@ -1,0 +1,1034 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Book Catalogue | WiseDom Library{% endblock %}
+
+{% block extra_css %}
+<style>
+.book-list-page {
+    max-width: 1500px;
+    margin: 0 auto;
+    color: #252A27;
+}
+
+.book-list-heading {
+    color: #173F35;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+}
+
+.book-list-subtitle {
+    color: #68736D;
+    font-size: .95rem;
+}
+
+.book-list-card {
+    background: #fff;
+    border: 1px solid #E5E7E1;
+    border-radius: 16px;
+    box-shadow: 0 3px 14px rgba(23,63,53,.045);
+}
+
+.book-search-body {
+    padding: 22px;
+}
+
+.book-search-body .form-label {
+    color: #252A27;
+    font-weight: 700;
+    font-size: .86rem;
+}
+
+.book-search-body .form-control,
+.book-search-body .form-select {
+    min-height: 45px;
+    border-radius: 9px;
+    border-color: #DCE3DC;
+    background: #FAF8F2;
+}
+
+.book-search-body .form-control:focus,
+.book-search-body .form-select:focus {
+    border-color: #245B4B;
+    box-shadow: 0 0 0 3px rgba(36,91,75,.12);
+}
+
+.book-search-btn,
+.book-reset-btn {
+    min-height: 45px;
+    border-radius: 9px;
+    font-weight: 700;
+}
+
+.catalogue-heading {
+    color: #173F35;
+    font-size: 1.15rem;
+    font-weight: 800;
+}
+
+/* Category quick selection cards */
+.category-quick-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(155px, 1fr));
+    gap: 15px;
+}
+
+.category-quick-card {
+    border: 2px solid transparent;
+    color: #fff;
+    border-radius: 14px;
+    padding: 19px 15px;
+    text-align: left;
+    cursor: pointer;
+    transition: .22s ease;
+    min-height: 125px;
+    box-shadow: 0 4px 12px rgba(0,0,0,.10);
+}
+
+.category-quick-card:hover {
+    color: #fff;
+    transform: translateY(-5px);
+    filter: brightness(1.10);
+    box-shadow: 0 9px 20px rgba(0,0,0,.17);
+}
+
+.category-quick-card.active {
+    color: #fff;
+    border-color: #F4F0E7;
+    outline: 2px solid #173F35;
+    outline-offset: 2px;
+    transform: translateY(-3px);
+    box-shadow: 0 7px 18px rgba(0,0,0,.18);
+}
+
+/* Quick category colours */
+.category-quick-card.cat-color-0 {
+    background: linear-gradient(135deg, #173F35, #245B4B);
+}
+
+.category-quick-card.cat-color-1 {
+    background: linear-gradient(135deg, #174A73, #236A9B);
+}
+
+.category-quick-card.cat-color-2 {
+    background: linear-gradient(135deg, #762D3D, #A43E52);
+}
+
+.category-quick-card.cat-color-3 {
+    background: linear-gradient(135deg, #725019, #A47724);
+}
+
+.category-quick-card.cat-color-4 {
+    background: linear-gradient(135deg, #49336F, #7050A0);
+}
+
+.category-quick-card.cat-color-5 {
+    background: linear-gradient(135deg, #17645D, #23877C);
+}
+
+.category-quick-card.cat-color-6 {
+    background: linear-gradient(135deg, #75402B, #A65D3D);
+}
+
+.category-quick-card.cat-color-7 {
+    background: linear-gradient(135deg, #424B5F, #65738D);
+}
+
+.category-quick-card .category-icon {
+    display: block;
+    font-size: 25px;
+    margin-bottom: 10px;
+    color: #FFF4D8;
+}
+
+.category-quick-card .category-name {
+    display: block;
+    font-size: .98rem;
+    font-weight: 850;
+    overflow-wrap: anywhere;
+}
+
+.category-quick-card .category-count {
+    display: block;
+    margin-top: 6px;
+    font-size: .82rem;
+    font-weight: 650;
+    color: rgba(255,255,255,.88);
+}
+
+/* Category sections */
+.category-book-section {
+    margin-top: 25px;
+    padding: 22px;
+    border-radius: 18px;
+    border: 2px solid transparent;
+    transition: .2s ease;
+}
+
+/* Category 1 - Blue */
+.category-book-section.category-section-tone-0 {
+    background: #D9E9FA;
+    border-color: #A9C9EB;
+}
+
+/* Category 2 - Green */
+.category-book-section.category-section-tone-1 {
+    background: #DCEBDD;
+    border-color: #A9C9AE;
+}
+
+/* Category 3 - Pink */
+.category-book-section.category-section-tone-2 {
+    background: #F9DEDF;
+    border-color: #EAB7BA;
+}
+
+/* Category 4 - Yellow */
+.category-book-section.category-section-tone-3 {
+    background: #FBEAC9;
+    border-color: #E8CD91;
+}
+
+/* Category 5 - Purple */
+.category-book-section.category-section-tone-4 {
+    background: #E9DDF8;
+    border-color: #C9B4E8;
+}
+
+/* Category 6 - Teal */
+.category-book-section.category-section-tone-5 {
+    background: #D2ECE7;
+    border-color: #A6D6CC;
+}
+
+/* Category 7 - Rose */
+.category-book-section.category-section-tone-6 {
+    background: #F7DFEB;
+    border-color: #E7B8D0;
+}
+
+/* Category 8 - Beige */
+.category-book-section.category-section-tone-7 {
+    background: #EAE1D0;
+    border-color: #D3C2A2;
+}
+
+/* Category heading */
+.category-section-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding-bottom: 15px;
+    margin-bottom: 18px;
+    border-bottom: 2px solid rgba(23,63,53,.20);
+}
+
+.category-section-heading h3 {
+    color: #173F35;
+    font-size: 1.55rem;
+    font-weight: 850;
+    line-height: 1.3;
+    margin: 0;
+}
+
+.category-section-count {
+    background: rgba(255,255,255,.85);
+    color: #173F35;
+    border-radius: 20px;
+    padding: 6px 12px;
+    font-size: .82rem;
+    font-weight: 800;
+    white-space: nowrap;
+}
+/* Book cards grid */
+.book-cards-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 17px;
+}
+
+.book-item-card {
+    background: #FAF8F2;
+    border: 1px solid #E5E7E1;
+    border-radius: 14px;
+    padding: 19px;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    transition: .2s ease;
+}
+
+/* Book cards - matching their category section */
+
+/* Blue cards */
+.category-book-section.category-section-tone-0 .book-item-card {
+    background: #BBD7F4;
+    border-color: #8FB7E4;
+}
+
+/* Green cards */
+.category-book-section.category-section-tone-1 .book-item-card {
+    background: #BFDCC4;
+    border-color: #91BA99;
+}
+
+/* Pink cards */
+.category-book-section.category-section-tone-2 .book-item-card {
+    background: #F2C5C9;
+    border-color: #DFA0A6;
+}
+
+/* Yellow cards */
+.category-book-section.category-section-tone-3 .book-item-card {
+    background: #F4D99F;
+    border-color: #DDBB70;
+}
+
+/* Purple cards */
+.category-book-section.category-section-tone-4 .book-item-card {
+    background: #D6C3EF;
+    border-color: #B49AD9;
+}
+
+/* Teal cards */
+.category-book-section.category-section-tone-5 .book-item-card {
+    background: #B5DED6;
+    border-color: #8BC5B9;
+}
+
+/* Rose cards */
+.category-book-section.category-section-tone-6 .book-item-card {
+    background: #F0C5DA;
+    border-color: #DDA1C0;
+}
+
+/* Beige cards */
+.category-book-section.category-section-tone-7 .book-item-card {
+    background: #DCD0B8;
+    border-color: #BFAE8D;
+}
+
+.category-book-section .book-item-card:hover {
+    filter: brightness(1.06);
+    box-shadow: 0 8px 20px rgba(23,63,53,.16);
+    transform: translateY(-3px);
+}
+
+.book-card-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 13px;
+}
+
+.book-card-icon {
+    width: 43px;
+    height: 43px;
+    border-radius: 12px;
+    display: grid;
+    place-items: center;
+    background: rgba(255,255,255,.65);
+    color: #173F35;
+    font-size: 21px;
+    flex-shrink: 0;
+}
+
+.book-status {
+    display: inline-block;
+    border-radius: 20px;
+    padding: 6px 10px;
+    font-size: .72rem;
+    font-weight: 800;
+    white-space: nowrap;
+}
+
+.book-status-available {
+    background: #E5F3E9;
+    color: #26734D;
+}
+
+.book-status-unavailable {
+    background: #F0F1EF;
+    color: #68736D;
+}
+
+.book-card-title {
+    color: #173F35;
+    font-size: 1.02rem;
+    font-weight: 800;
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+    margin-bottom: 5px;
+}
+
+.book-card-author {
+    color: #46584D;
+    font-size: .86rem;
+    margin-bottom: 15px;
+}
+
+.book-card-details {
+    display: grid;
+    gap: 9px;
+    margin-bottom: 17px;
+}
+
+.book-detail-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    font-size: .81rem;
+}
+
+.book-detail-label {
+    color: #52645A;
+}
+
+.book-detail-value {
+    color: #263D31;
+    font-weight: 700;
+    text-align: right;
+    overflow-wrap: anywhere;
+}
+
+.book-card-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-top: auto;
+    padding-top: 13px;
+    border-top: 1px solid rgba(23,63,53,.20);
+}
+
+.book-card-actions .btn {
+    border-radius: 8px;
+    font-size: .8rem;
+    font-weight: 700;
+    padding: 7px 12px;
+}
+
+.book-card-actions form {
+    margin: 0;
+}
+
+/* List view */
+.book-cards-grid.list-view {
+    grid-template-columns: 1fr;
+}
+
+.book-cards-grid.list-view .book-item-card {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: 20px;
+}
+
+.book-cards-grid.list-view .book-card-top {
+    grid-column: 1 / -1;
+}
+
+.book-cards-grid.list-view .book-card-title,
+.book-cards-grid.list-view .book-card-author,
+.book-cards-grid.list-view .book-card-details {
+    grid-column: 1;
+}
+
+.book-cards-grid.list-view .book-card-actions {
+    grid-column: 2;
+    grid-row: 2 / span 3;
+    border-top: 0;
+    padding-top: 0;
+    justify-content: flex-end;
+}
+
+.catalogue-toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.catalogue-view-btn {
+    border: 1px solid #DCE3DC;
+    background: #fff;
+    color: #173F35;
+    border-radius: 8px;
+    padding: 7px 12px;
+    font-weight: 700;
+    font-size: .82rem;
+}
+
+.catalogue-view-btn.active,
+.catalogue-view-btn:hover {
+    background: #173F35;
+    color: #fff;
+    border-color: #173F35;
+}
+
+.catalogue-empty {
+    padding: 55px 20px;
+    text-align: center;
+    color: #68736D;
+}
+
+.catalogue-empty i {
+    display: block;
+    color: #173F35;
+    font-size: 2.5rem;
+    margin-bottom: 12px;
+}
+
+/* Responsive */
+@media (max-width: 991px) {
+    .book-cards-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 575px) {
+    .book-search-body {
+        padding: 16px;
+    }
+
+    .book-list-heading {
+        font-size: 1.55rem;
+    }
+
+    .book-cards-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .book-cards-grid.list-view .book-item-card {
+        display: flex;
+    }
+
+    .book-cards-grid.list-view .book-card-actions {
+        border-top: 1px solid rgba(23,63,53,.20);
+        padding-top: 13px;
+        justify-content: flex-start;
+    }
+
+    .category-quick-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .category-book-section {
+        padding: 14px;
+    }
+}
+</style>
+{% endblock %}
+
+
+{% block content %}
+<div class="book-list-page">
+
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+        <div>
+            <h1 class="book-list-heading h2 mb-1">Book Catalogue</h1>
+            <p class="book-list-subtitle mb-0">
+                Discover books, explore categories and find your next read.
+            </p>
+        </div>
+
+        {% if profile.role == 'Admin' or profile.role == 'Librarian' %}
+        <a href="{% url 'add_book' %}" class="btn btn-primary px-4 py-2">
+            <i class="bi bi-plus-lg me-1"></i> Add New Book
+        </a>
+        {% endif %}
+    </div>
+
+    <!-- Search and filters -->
+    <div class="book-list-card mb-4">
+        <div class="book-search-body">
+            <form method="get" action="{% url 'book_list' %}" id="bookFilterForm">
+                <div class="row g-3 align-items-end">
+
+                    <div class="col-12 col-lg-5">
+                        <label class="form-label" for="searchBook">Search Books</label>
+                        <input
+                            type="search"
+                            id="searchBook"
+                            name="q"
+                            class="form-control"
+                            placeholder="Search title, author or ISBN..."
+                            value="{{ query }}"
+                        >
+                    </div>
+
+                    <div class="col-12 col-sm-6 col-lg-3">
+                        <label class="form-label" for="categoryFilter">Category</label>
+                        <select class="form-select" id="categoryFilter" name="category">
+                            <option value="">All Categories</option>
+                            {% for category in categories %}
+                            <option
+                                value="{{ category.category_id }}"
+                                {% if selected_category == category.category_id|stringformat:"s" %}selected{% endif %}
+                            >
+                                {{ category.category_name }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="col-12 col-sm-6 col-lg-2">
+                        <label class="form-label" for="statusFilter">Availability</label>
+                        <select class="form-select" id="statusFilter" name="status">
+                            <option value="">All Status</option>
+                            <option value="Available" {% if selected_status == 'Available' %}selected{% endif %}>Available</option>
+                            <option value="Unavailable" {% if selected_status == 'Unavailable' %}selected{% endif %}>Unavailable</option>
+                        </select>
+                    </div>
+
+                    <div class="col-6 col-lg-1">
+                        <button type="submit" class="btn btn-primary book-search-btn w-100">
+                            Search
+                        </button>
+                    </div>
+
+                    <div class="col-6 col-lg-1">
+                        <a href="{% url 'book_list' %}" class="btn btn-outline-primary book-reset-btn w-100">
+                            Reset
+                        </a>
+                    </div>
+
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Category quick selection -->
+    <div class="book-list-card p-3 p-md-4 mb-4">
+        <div class="catalogue-toolbar mb-3">
+            <div>
+                <h2 class="catalogue-heading mb-1">Explore by Category</h2>
+                <p class="small text-secondary mb-0">
+                    Select a category to browse its books.
+                </p>
+            </div>
+        </div>
+
+        <div class="category-quick-grid" id="categoryQuickGrid">
+            <button
+                type="button"
+                class="category-quick-card cat-color-0 active"
+                data-category-filter="all"
+            >
+                <span class="category-icon">
+                    <i class="bi bi-collection"></i>
+                </span>
+                <span class="category-name">All Books</span>
+                <span class="category-count" id="allBooksCount">0 books</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Library collection -->
+    <div class="book-list-card p-3 p-md-4">
+
+        <div class="catalogue-toolbar mb-4">
+            <div>
+                <h2 class="catalogue-heading mb-1">Library Collection</h2>
+                <p class="small text-secondary mb-0" id="visibleBookCount">
+                    Showing books in the collection
+                </p>
+            </div>
+
+            <div class="d-flex gap-2">
+                <button type="button" class="catalogue-view-btn active" id="gridViewBtn">
+                    <i class="bi bi-grid-3x3-gap me-1"></i> Grid
+                </button>
+
+                <button type="button" class="catalogue-view-btn" id="listViewBtn">
+                    <i class="bi bi-list-ul me-1"></i> List
+                </button>
+            </div>
+        </div>
+
+        <div id="categoryBookGroups">
+
+            {% for book in books %}
+            <article
+                class="book-item-card catalogue-book-source"
+                data-book-id="{{ book.book_id }}"
+                data-category-id="{{ book.category_id|default:'uncategorized' }}"
+                data-category-name="{% if book.category %}{{ book.category.category_name|escape }}{% else %}Uncategorized{% endif %}"
+                data-status="{{ book.availability_status|lower }}"
+                data-search="{{ book.title|lower }} {{ book.author|lower }} {{ book.isbn|default:''|lower }}"
+            >
+
+                <div class="book-card-top">
+                    <div class="book-card-icon">
+                        <i class="bi bi-book-half"></i>
+                    </div>
+
+                    {% if book.availability_status == 'Available' and book.copies_available > 0 %}
+                    <span class="book-status book-status-available">Available</span>
+                    {% else %}
+                    <span class="book-status book-status-unavailable">Unavailable</span>
+                    {% endif %}
+                </div>
+
+                <h3 class="book-card-title">{{ book.title }}</h3>
+
+                <p class="book-card-author">
+                    <i class="bi bi-person me-1"></i>{{ book.author }}
+                </p>
+
+                <div class="book-card-details">
+                    <div class="book-detail-row">
+                        <span class="book-detail-label">Book ID</span>
+                        <span class="book-detail-value">{{ book.book_id }}</span>
+                    </div>
+
+                    <div class="book-detail-row">
+                        <span class="book-detail-label">ISBN</span>
+                        <span class="book-detail-value">
+                            {% if book.isbn %}{{ book.isbn }}{% else %}—{% endif %}
+                        </span>
+                    </div>
+
+                    <div class="book-detail-row">
+                        <span class="book-detail-label">Category</span>
+                        <span class="book-detail-value">
+                            {% if book.category %}
+                                {{ book.category.category_name }}
+                            {% else %}
+                                Uncategorized
+                            {% endif %}
+                        </span>
+                    </div>
+
+                    <div class="book-detail-row">
+                        <span class="book-detail-label">Available Copies</span>
+                        <span class="book-detail-value">{{ book.copies_available }}</span>
+                    </div>
+                </div>
+
+                <div class="book-card-actions">
+
+                    {% if profile.role == 'Admin' or profile.role == 'Librarian' %}
+
+                    <a href="{% url 'edit_book' book.book_id %}" class="btn btn-outline-primary">
+                        <i class="bi bi-pencil me-1"></i> Edit
+                    </a>
+
+                    <form
+                        method="post"
+                        action="{% url 'delete_book' book.book_id %}"
+                        onsubmit="return confirm('Are you sure you want to delete this book?');"
+                    >
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-outline-danger">
+                            <i class="bi bi-trash me-1"></i> Delete
+                        </button>
+                    </form>
+
+                    {% elif profile.role == 'Member' %}
+
+                        {% if book.availability_status == 'Available' and book.copies_available > 0 %}
+                        <form method="post" action="{% url 'member_borrow_book' book.book_id %}">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-bookmark-plus me-1"></i> Borrow
+                            </button>
+                        </form>
+                        {% else %}
+                        <button type="button" class="btn btn-secondary" disabled>
+                            Unavailable
+                        </button>
+                        {% endif %}
+
+                    {% endif %}
+
+                </div>
+            </article>
+
+            {% empty %}
+            <div class="catalogue-empty" id="serverEmptyState">
+                <i class="bi bi-book"></i>
+                <h3 class="h5 fw-bold" style="color:#173F35;">No books found</h3>
+                <p class="mb-0">Try changing your search or filter options.</p>
+            </div>
+            {% endfor %}
+
+        </div>
+
+        <div class="catalogue-empty d-none" id="filteredEmptyState">
+            <i class="bi bi-search"></i>
+            <h3 class="h5 fw-bold" style="color:#173F35;">No matching books</h3>
+            <p class="mb-0">Try another search term or change your filters.</p>
+        </div>
+
+    </div>
+</div>
+{% endblock %}
+
+
+{% block extra_js %}
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const sourceCards = Array.from(
+        document.querySelectorAll(".catalogue-book-source")
+    );
+
+    const categoryGrid = document.getElementById("categoryQuickGrid");
+    const groupsContainer = document.getElementById("categoryBookGroups");
+    const searchInput = document.getElementById("searchBook");
+    const categorySelect = document.getElementById("categoryFilter");
+    const statusSelect = document.getElementById("statusFilter");
+    const countLabel = document.getElementById("visibleBookCount");
+    const allCount = document.getElementById("allBooksCount");
+    const emptyState = document.getElementById("filteredEmptyState");
+    const gridButton = document.getElementById("gridViewBtn");
+    const listButton = document.getElementById("listViewBtn");
+
+    let activeCategory = categorySelect ? categorySelect.value : "";
+
+    const categories = new Map();
+
+    /* Quick category card colours */
+    const categoryColours = [
+        "cat-color-1",
+        "cat-color-2",
+        "cat-color-3",
+        "cat-color-4",
+        "cat-color-5",
+        "cat-color-6",
+        "cat-color-7",
+        "cat-color-0"
+    ];
+
+    /* Group books by category */
+    sourceCards.forEach(card => {
+        const id = card.dataset.categoryId || "uncategorized";
+        const name = card.dataset.categoryName || "Uncategorized";
+
+        if (!categories.has(id)) {
+            categories.set(id, {
+                id: id,
+                name: name,
+                cards: []
+            });
+        }
+
+        categories.get(id).cards.push(card);
+    });
+
+    /* Update total book count */
+    allCount.textContent = sourceCards.length + " books";
+
+    /* Build category quick selection cards */
+    let colourIndex = 0;
+
+    categories.forEach(category => {
+        const button = document.createElement("button");
+
+        button.type = "button";
+        button.className =
+            "category-quick-card " +
+            categoryColours[colourIndex % categoryColours.length];
+
+        button.dataset.categoryFilter = category.id;
+
+        const icon = document.createElement("span");
+        icon.className = "category-icon";
+
+        const iconElement = document.createElement("i");
+        iconElement.className = "bi bi-bookmark";
+
+        icon.appendChild(iconElement);
+
+        const name = document.createElement("span");
+        name.className = "category-name";
+        name.textContent = category.name;
+
+        const count = document.createElement("span");
+        count.className = "category-count";
+        count.textContent = category.cards.length + " books";
+
+        button.append(icon, name, count);
+        categoryGrid.appendChild(button);
+
+        colourIndex++;
+    });
+
+    /*
+       Build category sections.
+       The section colour number is assigned once per category.
+       Every book card inside that section inherits its colour.
+    */
+    let sectionColourIndex = 0;
+
+    categories.forEach(category => {
+        const section = document.createElement("section");
+
+        const toneIndex = sectionColourIndex % 8;
+
+        section.classList.add(
+            "category-book-section",
+            "category-section-tone-" + toneIndex
+        );
+
+        section.dataset.sectionCategory = category.id;
+
+        const heading = document.createElement("div");
+        heading.className = "category-section-heading";
+
+        const title = document.createElement("h3");
+        title.textContent = category.name;
+
+        const badge = document.createElement("span");
+        badge.className = "category-section-count";
+        badge.textContent = category.cards.length + " books";
+
+        heading.append(title, badge);
+
+        const grid = document.createElement("div");
+        grid.className = "book-cards-grid";
+
+        category.cards.forEach(card => {
+            grid.appendChild(card);
+        });
+
+        section.append(heading, grid);
+        groupsContainer.appendChild(section);
+
+        sectionColourIndex++;
+    });
+
+    /* Apply search, category and availability filters */
+    function applyFilters() {
+        const searchTerm = searchInput.value.trim().toLowerCase();
+        const selectedCategory = categorySelect.value;
+        const selectedStatus = statusSelect.value.toLowerCase();
+
+        let visibleCount = 0;
+
+        document.querySelectorAll(".category-book-section").forEach(section => {
+            const categoryId = section.dataset.sectionCategory;
+
+            const categoryMatches =
+                !selectedCategory || selectedCategory === categoryId;
+
+            const quickCategoryMatches =
+                !activeCategory ||
+                activeCategory === "all" ||
+                activeCategory === categoryId;
+
+            let sectionCount = 0;
+
+            section.querySelectorAll(".book-item-card").forEach(card => {
+                const searchMatches =
+                    !searchTerm || card.dataset.search.includes(searchTerm);
+
+                const statusMatches =
+                    !selectedStatus || card.dataset.status === selectedStatus;
+
+                const visible =
+                    categoryMatches &&
+                    quickCategoryMatches &&
+                    searchMatches &&
+                    statusMatches;
+
+                card.classList.toggle("d-none", !visible);
+
+                if (visible) {
+                    sectionCount++;
+                    visibleCount++;
+                }
+            });
+
+            section.classList.toggle("d-none", sectionCount === 0);
+
+            const badge = section.querySelector(".category-section-count");
+
+            if (badge) {
+                badge.textContent = sectionCount + " books";
+            }
+        });
+
+        countLabel.textContent =
+            "Showing " + visibleCount + " of " + sourceCards.length + " books";
+
+        emptyState.classList.toggle("d-none", visibleCount !== 0);
+
+        /* Update active category card */
+        document.querySelectorAll(".category-quick-card").forEach(button => {
+            const value = button.dataset.categoryFilter;
+            const isActive = value === activeCategory;
+
+            button.classList.toggle("active", isActive);
+        });
+    }
+
+    /* Category quick card click */
+    categoryGrid.addEventListener("click", function (event) {
+        const button = event.target.closest("[data-category-filter]");
+
+        if (!button) return;
+
+        activeCategory = button.dataset.categoryFilter;
+
+        if (activeCategory === "all") {
+            categorySelect.value = "";
+        } else {
+            categorySelect.value = activeCategory;
+        }
+
+        applyFilters();
+    });
+
+    /* Live search */
+    searchInput.addEventListener("input", applyFilters);
+
+    /* Category dropdown filter */
+    categorySelect.addEventListener("change", function () {
+        activeCategory = categorySelect.value || "all";
+        applyFilters();
+    });
+
+    /* Availability dropdown filter */
+    statusSelect.addEventListener("change", applyFilters);
+
+    /* Grid/List view switch */
+    function setView(view) {
+        document.querySelectorAll(".book-cards-grid").forEach(grid => {
+            grid.classList.toggle("list-view", view === "list");
+        });
+
+        gridButton.classList.toggle("active", view === "grid");
+        listButton.classList.toggle("active", view === "list");
+    }
+
+    gridButton.addEventListener("click", function () {
+        setView("grid");
+    });
+
+    listButton.addEventListener("click", function () {
+        setView("list");
+    });
+
+    /* Initial state from server-side category filter */
+    if (activeCategory) {
+        const categoryExists = categories.has(activeCategory);
+
+        if (!categoryExists) {
+            activeCategory = "all";
+            categorySelect.value = "";
+        }
+    } else {
+        activeCategory = "all";
+    }
+
+    /* Apply initial filters */
+    applyFilters();
+
+});
+</script>
+{% endblock %}

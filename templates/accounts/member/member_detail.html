@@ -1,0 +1,400 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Member Details | WiseDom Library{% endblock %}
+
+{% block extra_css %}
+<style>
+    .member-detail-page {
+        width: 100%;
+        max-width: 1150px;
+        margin: 0 auto;
+        padding: 28px 18px 40px;
+    }
+
+    .member-back-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        color: #245B4B;
+        font-size: 13px;
+        font-weight: 650;
+        text-decoration: none;
+        margin-bottom: 18px;
+        transition: .2s ease;
+    }
+
+    .member-back-link:hover {
+        color: #102F28;
+    }
+
+    .member-page-heading {
+        color: #173F35;
+        font-size: 27px;
+        font-weight: 750;
+        margin-bottom: 6px;
+    }
+
+    .member-page-subtitle {
+        color: #68736D;
+        font-size: 13px;
+        margin: 0;
+    }
+
+    .member-detail-card {
+        width: 100%;
+        background: #FFFFFF;
+        border: 1px solid #E5E7E1;
+        border-radius: 14px;
+        box-shadow: 0 4px 18px rgba(23, 63, 53, .06);
+        overflow: hidden;
+    }
+
+    .member-profile-header {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 17px;
+        padding: 25px 26px;
+        background: #FAF8F2;
+        border-bottom: 1px solid #E5E7E1;
+    }
+
+    .member-avatar {
+        width: 68px;
+        height: 68px;
+        flex: 0 0 68px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 50%;
+        background: #173F35;
+        color: #F4F0E7;
+        font-size: 27px;
+    }
+
+    .member-profile-name {
+        color: #173F35;
+        font-size: 20px;
+        font-weight: 750;
+        margin-bottom: 5px;
+        overflow-wrap: anywhere;
+    }
+
+    .member-profile-username {
+        color: #68736D;
+        font-size: 12px;
+        margin: 0;
+    }
+
+    .member-profile-status {
+        margin-left: auto;
+    }
+
+    .member-status-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 7px 12px;
+        border-radius: 30px;
+        font-size: 11px;
+        font-weight: 750;
+        white-space: nowrap;
+    }
+
+    .member-status-active {
+        background: #E7F5EB;
+        color: #16713B;
+    }
+
+    .member-status-inactive {
+        background: #EEF0EB;
+        color: #68736D;
+    }
+
+    .member-detail-body {
+        padding: 27px;
+    }
+
+    .member-info-heading {
+        color: #173F35;
+        font-size: 14px;
+        font-weight: 750;
+        margin-bottom: 19px;
+    }
+
+    .member-info-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 17px;
+    }
+
+    .member-info-item {
+        min-width: 0;
+        min-height: 83px;
+        padding: 15px 16px;
+        background: #FAF8F2;
+        border: 1px solid #EAE9E1;
+        border-radius: 9px;
+    }
+
+    .member-info-item.full-width {
+        grid-column: 1 / -1;
+    }
+
+    .member-info-label {
+        display: block;
+        color: #68736D;
+        font-size: 10px;
+        font-weight: 750;
+        letter-spacing: .4px;
+        text-transform: uppercase;
+        margin-bottom: 8px;
+    }
+
+    .member-info-value {
+        display: block;
+        color: #252A27;
+        font-size: 13px;
+        font-weight: 650;
+        line-height: 1.6;
+        overflow-wrap: anywhere;
+        word-break: break-word;
+    }
+
+    .member-detail-footer {
+        display: flex;
+        justify-content: flex-end;
+        padding: 17px 26px;
+        background: #FAF8F2;
+        border-top: 1px solid #E5E7E1;
+    }
+
+    .member-back-button {
+        min-width: 135px;
+        min-height: 39px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        padding: 8px 14px;
+        background: #173F35;
+        border: 1px solid #173F35;
+        border-radius: 8px;
+        color: #FFFFFF;
+        font-size: 12px;
+        font-weight: 650;
+        text-decoration: none;
+        transition: .2s ease;
+    }
+
+    .member-back-button:hover {
+        background: #245B4B;
+        border-color: #245B4B;
+        color: #FFFFFF;
+    }
+
+    @media (max-width: 767px) {
+        .member-detail-page {
+            padding: 20px 12px 30px;
+        }
+
+        .member-page-heading {
+            font-size: 23px;
+        }
+
+        .member-profile-header {
+            padding: 20px 17px;
+            gap: 13px;
+        }
+
+        .member-avatar {
+            width: 58px;
+            height: 58px;
+            flex-basis: 58px;
+            font-size: 23px;
+        }
+
+        .member-profile-name {
+            font-size: 17px;
+        }
+
+        .member-profile-status {
+            width: 100%;
+            margin-left: 0;
+        }
+
+        .member-detail-body {
+            padding: 19px 15px;
+        }
+
+        .member-info-grid {
+            gap: 11px;
+        }
+
+        .member-info-item {
+            min-height: 78px;
+            padding: 12px;
+        }
+
+        .member-detail-footer {
+            padding: 14px 15px;
+        }
+    }
+
+    @media (max-width: 480px) {
+        .member-info-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .member-info-item.full-width {
+            grid-column: auto;
+        }
+
+        .member-back-button {
+            width: 100%;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="member-detail-page">
+
+    <!-- Page Heading -->
+    <div class="mb-4">
+        <a href="{% url 'member_list' %}" class="member-back-link">
+            <i class="bi bi-arrow-left"></i>
+            Back to Members
+        </a>
+
+        <h1 class="member-page-heading">Member Details</h1>
+
+        <p class="member-page-subtitle">
+            Library member account information.
+        </p>
+    </div>
+
+    <!-- Member Details Card -->
+    <div class="member-detail-card">
+
+        <!-- Profile Header -->
+        <div class="member-profile-header">
+
+            <div class="member-avatar">
+                <i class="bi bi-person"></i>
+            </div>
+
+            <div class="flex-grow-1" style="min-width: 0;">
+                <h2 class="member-profile-name">
+                    {{ selected_member.first_name }} {{ selected_member.last_name }}
+                </h2>
+
+                <p class="member-profile-username">
+                    @{{ selected_member.username }}
+                </p>
+            </div>
+
+            <div class="member-profile-status">
+                {% if selected_member.account_status == 'Active' %}
+                    <span class="member-status-badge member-status-active">
+                        <i class="bi bi-check-circle-fill"></i>
+                        Active
+                    </span>
+                {% else %}
+                    <span class="member-status-badge member-status-inactive">
+                        <i class="bi bi-pause-circle-fill"></i>
+                        Inactive
+                    </span>
+                {% endif %}
+            </div>
+
+        </div>
+
+        <!-- Member Information -->
+        <div class="member-detail-body">
+
+            <h3 class="member-info-heading">
+                <i class="bi bi-person-vcard me-2"></i>
+                Personal & Account Information
+            </h3>
+
+            <div class="member-info-grid">
+
+                <div class="member-info-item">
+                    <span class="member-info-label">Member ID</span>
+                    <span class="member-info-value">
+                        {{ selected_member.id }}
+                    </span>
+                </div>
+
+                <div class="member-info-item">
+                    <span class="member-info-label">Username</span>
+                    <span class="member-info-value">
+                        {{ selected_member.username }}
+                    </span>
+                </div>
+
+                <div class="member-info-item">
+                    <span class="member-info-label">First Name</span>
+                    <span class="member-info-value">
+                        {{ selected_member.first_name|default:"—" }}
+                    </span>
+                </div>
+
+                <div class="member-info-item">
+                    <span class="member-info-label">Last Name</span>
+                    <span class="member-info-value">
+                        {{ selected_member.last_name|default:"—" }}
+                    </span>
+                </div>
+
+                <div class="member-info-item">
+                    <span class="member-info-label">Email Address</span>
+                    <span class="member-info-value">
+                        {{ selected_member.email|default:"—" }}
+                    </span>
+                </div>
+
+                <div class="member-info-item">
+                    <span class="member-info-label">Role</span>
+                    <span class="member-info-value">
+                        {{ selected_member.role }}
+                    </span>
+                </div>
+
+                <div class="member-info-item full-width">
+                    <span class="member-info-label">Address</span>
+                    <span class="member-info-value">
+                        {{ selected_member.address|default:"Not provided" }}
+                    </span>
+                </div>
+
+                <div class="member-info-item">
+                    <span class="member-info-label">Date Joined</span>
+                    <span class="member-info-value">
+                        {{ selected_member.date_joined|date:"d M Y, h:i A"|default:"—" }}
+                    </span>
+                </div>
+
+                <div class="member-info-item">
+                    <span class="member-info-label">Last Login</span>
+                    <span class="member-info-value">
+                        {{ selected_member.last_login|date:"d M Y, h:i A"|default:"Never" }}
+                    </span>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- Card Footer -->
+        <div class="member-detail-footer">
+            <a href="{% url 'member_list' %}" class="member-back-button">
+                <i class="bi bi-arrow-left"></i>
+                Back to Members
+            </a>
+        </div>
+
+    </div>
+</div>
+{% endblock %}

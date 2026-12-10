@@ -1,0 +1,468 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Category Management | WiseDom Library{% endblock %}
+
+{% block extra_css %}
+<style>
+    .category-list-page {
+        width: 100%;
+        max-width: 1500px;
+        margin: 0 auto;
+    }
+
+    .category-list-heading {
+        color: #173F35;
+        font-weight: 800;
+        letter-spacing: -0.4px;
+    }
+
+    .category-list-subtitle {
+        color: #68736D;
+        font-size: 0.9rem;
+    }
+
+    .category-add-btn {
+        min-height: 43px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        padding: 10px 18px;
+        background: #173F35;
+        border: 1px solid #173F35;
+        border-radius: 8px;
+        color: #FFFFFF;
+        font-size: 0.87rem;
+        font-weight: 650;
+        text-decoration: none;
+        transition: background 0.2s;
+    }
+
+    .category-add-btn:hover {
+        background: #245B4B;
+        border-color: #245B4B;
+        color: #FFFFFF;
+    }
+
+    .category-search-card,
+    .category-table-card {
+        background: #FFFFFF;
+        border: 1px solid #E5E7E1;
+        border-radius: 13px;
+        overflow: hidden;
+        box-shadow: 0 4px 18px rgba(23, 63, 53, 0.05);
+    }
+
+    .category-search-card .card-body {
+        padding: 19px;
+    }
+
+    .category-list-page .form-control {
+        min-height: 43px;
+        padding: 10px 13px;
+        border: 1px solid #DCE3DC;
+        border-radius: 8px;
+        background: #FAF8F2;
+        color: #252A27;
+        font-size: 0.88rem;
+        box-shadow: none;
+    }
+
+    .category-list-page .form-control:focus {
+        background: #FFFFFF;
+        border-color: #245B4B;
+        box-shadow: 0 0 0 3px rgba(36, 91, 75, 0.12);
+    }
+
+    .category-search-btn,
+    .category-clear-btn {
+        min-height: 43px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        padding: 9px 15px;
+        border-radius: 8px;
+        font-size: 0.86rem;
+        font-weight: 650;
+        text-decoration: none;
+    }
+
+    .category-search-btn {
+        background: #173F35;
+        border: 1px solid #173F35;
+        color: #FFFFFF;
+    }
+
+    .category-search-btn:hover {
+        background: #245B4B;
+        border-color: #245B4B;
+        color: #FFFFFF;
+    }
+
+    .category-clear-btn {
+        background: #FFFFFF;
+        border: 1px solid #D5DDD6;
+        color: #3E4942;
+    }
+
+    .category-clear-btn:hover {
+        background: #F4F0E7;
+        color: #173F35;
+        border-color: #B8C8BC;
+    }
+
+    .category-table-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 18px 21px;
+        background: #F4F0E7;
+        border-bottom: 1px solid #E5E7E1;
+    }
+
+    .category-table-header h3 {
+        color: #173F35;
+        font-size: 1rem;
+        font-weight: 750;
+        margin: 0;
+    }
+
+    .category-count-label {
+        color: #68736D;
+        font-size: 0.78rem;
+    }
+
+    .category-table {
+        min-width: 760px;
+        margin: 0;
+        border-collapse: separate;
+        border-spacing: 0;
+    }
+
+    .category-table thead th {
+        padding: 14px 15px;
+        background: #FAF8F2;
+        color: #526057;
+        border-bottom: 1px solid #E5E7E1;
+        font-size: 0.75rem;
+        font-weight: 750;
+        text-transform: uppercase;
+        letter-spacing: 0.45px;
+        white-space: nowrap;
+    }
+
+    .category-table tbody td {
+        padding: 16px 15px;
+        color: #3E4942;
+        border-bottom: 1px solid #EDF0EB;
+        font-size: 0.86rem;
+        vertical-align: middle;
+    }
+
+    .category-table tbody tr:last-child td {
+        border-bottom: 0;
+    }
+
+    .category-table tbody tr:hover {
+        background: #FAF8F2;
+    }
+
+    .category-number {
+        color: #89938C;
+        font-size: 0.8rem;
+        font-weight: 650;
+    }
+
+    .category-name {
+        color: #173F35;
+        font-weight: 700;
+    }
+
+    .category-description {
+        color: #68736D;
+        line-height: 1.5;
+    }
+
+    .category-action-group {
+        display: inline-flex;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 7px;
+    }
+
+    .category-edit-btn,
+    .category-delete-btn {
+        min-width: 68px;
+        min-height: 33px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 5px;
+        padding: 6px 10px;
+        border-radius: 7px;
+        font-size: 0.78rem;
+        font-weight: 650;
+        text-decoration: none;
+    }
+
+    .category-edit-btn {
+        color: #245B4B;
+        background: #E8F0EA;
+        border: 1px solid #D6E3D8;
+    }
+
+    .category-edit-btn:hover {
+        color: #FFFFFF;
+        background: #245B4B;
+        border-color: #245B4B;
+    }
+
+    .category-delete-btn {
+        color: #DC2626;
+        background: #FEF2F2;
+        border: 1px solid #FECACA;
+    }
+
+    .category-delete-btn:hover {
+        color: #FFFFFF;
+        background: #DC2626;
+        border-color: #DC2626;
+    }
+
+    .category-empty-state {
+        padding: 55px 20px !important;
+        text-align: center;
+        color: #68736D !important;
+    }
+
+    .category-empty-state i {
+        display: block;
+        margin-bottom: 12px;
+        color: #A8B7AB;
+        font-size: 2.2rem;
+    }
+
+    @media (max-width: 767.98px) {
+        .category-list-header {
+            align-items: flex-start !important;
+        }
+
+        .category-add-btn {
+            width: 100%;
+        }
+
+        .category-search-card .card-body {
+            padding: 15px;
+        }
+
+        .category-table-header {
+            padding: 16px;
+        }
+    }
+
+    @media (max-width: 575.98px) {
+        .category-list-header {
+            flex-direction: column;
+        }
+
+        .category-search-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .category-search-actions > div {
+            flex: 1;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<div class="category-list-page">
+
+    <!-- PAGE HEADING -->
+    <div class="category-list-header d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+
+        <div>
+            <h1 class="category-list-heading h2 mb-1">
+                Category Management
+            </h1>
+
+            <p class="category-list-subtitle mb-0">
+                Organize the library collection by category.
+            </p>
+        </div>
+
+        <a href="{% url 'category_add' %}" class="category-add-btn">
+            <i class="bi bi-plus-lg"></i>
+            Add Category
+        </a>
+
+    </div>
+
+
+    <!-- SEARCH SECTION -->
+    <div class="category-search-card mb-4">
+
+        <div class="card-body">
+
+            <form method="get" class="row g-2 align-items-center">
+
+                <div class="col-12 col-md-9">
+                    <input
+                        type="search"
+                        name="q"
+                        value="{{ query }}"
+                        class="form-control"
+                        placeholder="Search category name or description..."
+                    >
+                </div>
+
+                <div class="col-6 col-md-2">
+                    <button
+                        class="btn category-search-btn w-100"
+                        type="submit"
+                    >
+                        <i class="bi bi-search"></i>
+                        Search
+                    </button>
+                </div>
+
+                <div class="col-6 col-md-1">
+                    <a
+                        href="{% url 'category_list' %}"
+                        class="btn category-clear-btn w-100"
+                    >
+                        Clear
+                    </a>
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+
+    <!-- CATEGORY TABLE -->
+    <div class="category-table-card">
+
+        <div class="category-table-header">
+
+            <h3>
+                <i class="bi bi-tags me-2"></i>
+                All Categories
+            </h3>
+
+            <span class="category-count-label">
+                {{ categories|length }} categories
+            </span>
+
+        </div>
+
+        <div class="table-responsive">
+
+            <table class="table category-table align-middle">
+
+                <thead>
+                    <tr>
+                        <th class="ps-3" style="width: 65px;">#</th>
+                        <th style="width: 23%;">Category Name</th>
+                        <th>Description</th>
+                        <th class="text-end pe-3" style="width: 190px;">
+                            Actions
+                        </th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for category in categories %}
+
+                    <tr>
+
+                        <td class="ps-3">
+                            <span class="category-number">
+                                {{ forloop.counter }}
+                            </span>
+                        </td>
+
+                        <td>
+                            <span class="category-name">
+                                {{ category.category_name }}
+                            </span>
+                        </td>
+
+                        <td>
+                            <span class="category-description">
+                                {{ category.description|default:"—"|truncatechars:90 }}
+                            </span>
+                        </td>
+
+                        <td class="text-end pe-3">
+
+                            <div class="category-action-group">
+
+                                <a
+                                    href="{% url 'category_edit' category.category_id %}"
+                                    class="category-edit-btn"
+                                >
+                                    <i class="bi bi-pencil"></i>
+                                    Edit
+                                </a>
+
+                                <form
+                                    method="post"
+                                    action="{% url 'category_delete' category.category_id %}"
+                                    class="d-inline"
+                                    onsubmit="return confirm('Delete this category?');"
+                                >
+                                    {% csrf_token %}
+
+                                    <button
+                                        type="submit"
+                                        class="category-delete-btn"
+                                    >
+                                        <i class="bi bi-trash"></i>
+                                        Delete
+                                    </button>
+
+                                </form>
+
+                            </div>
+
+                        </td>
+
+                    </tr>
+
+                    {% empty %}
+
+                    <tr>
+                        <td colspan="4" class="category-empty-state">
+                            <i class="bi bi-folder2-open"></i>
+                            <strong class="d-block mb-1">
+                                No categories found
+                            </strong>
+                            <span>
+                                Try another search or add a new category.
+                            </span>
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

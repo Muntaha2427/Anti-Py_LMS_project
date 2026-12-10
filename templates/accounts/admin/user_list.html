@@ -1,0 +1,514 @@
+
+{% extends 'base.html' %}
+
+{% block title %}User Management | WiseDom Library{% endblock %}
+
+{% block extra_css %}
+<style>
+    .user-management-page {
+        max-width: 1550px;
+        margin: 0 auto;
+        padding: 28px 18px 40px;
+    }
+
+    .page-heading {
+        color: #173F35;
+        font-size: 27px;
+        font-weight: 750;
+        margin-bottom: 6px;
+    }
+
+    .page-subtitle {
+        color: #68736D;
+        font-size: 14px;
+        margin-bottom: 0;
+    }
+
+    .primary-action {
+        background: #173F35;
+        border: 1px solid #173F35;
+        color: #FFFFFF;
+        border-radius: 8px;
+        padding: 10px 17px;
+        font-size: 13px;
+        font-weight: 650;
+        text-decoration: none;
+        transition: .2s ease;
+    }
+
+    .primary-action:hover {
+        background: #245B4B;
+        border-color: #245B4B;
+        color: #FFFFFF;
+    }
+
+    .management-card {
+        background: #FFFFFF;
+        border: 1px solid #E5E7E1;
+        border-radius: 13px;
+        box-shadow: 0 4px 16px rgba(23, 63, 53, .055);
+        overflow: hidden;
+    }
+
+    .filter-card {
+        padding: 20px;
+    }
+
+    .filter-label {
+        display: block;
+        color: #68736D;
+        font-size: 12px;
+        font-weight: 650;
+        margin-bottom: 7px;
+    }
+
+    .filter-control {
+        width: 100%;
+        height: 43px;
+        border: 1px solid #DDE3DC;
+        border-radius: 8px;
+        background: #FFFFFF;
+        color: #252A27;
+        font-size: 13px;
+        padding: 8px 12px;
+    }
+
+    .filter-control:focus {
+        border-color: #537D6D;
+        box-shadow: 0 0 0 3px rgba(23, 63, 53, .09);
+        outline: none;
+    }
+
+    .filter-button,
+    .reset-button {
+        height: 43px;
+        width: 100%;
+        display: inline-flex;
+        justify-content: center;
+        align-items: center;
+        border-radius: 8px;
+        font-size: 13px;
+        font-weight: 650;
+        text-decoration: none;
+        transition: .2s ease;
+    }
+
+    .filter-button {
+        background: #173F35;
+        color: #FFFFFF;
+        border: 1px solid #173F35;
+    }
+
+    .filter-button:hover {
+        background: #245B4B;
+        color: #FFFFFF;
+    }
+
+    .reset-button {
+        background: #FFFFFF;
+        color: #53645B;
+        border: 1px solid #DDE3DC;
+    }
+
+    .reset-button:hover {
+        background: #F4F0E7;
+        color: #173F35;
+    }
+
+    .table-heading {
+        padding: 18px 21px;
+        background: #FAF8F2;
+        border-bottom: 1px solid #E5E7E1;
+    }
+
+    .table-heading h5 {
+        color: #173F35;
+        font-size: 16px;
+        font-weight: 750;
+        margin: 0;
+    }
+
+    .account-count-label {
+        color: #68736D;
+        font-size: 12px;
+    }
+
+    .user-table {
+        min-width: 950px;
+        margin: 0;
+    }
+
+    .user-table thead th {
+        height: 51px;
+        background: #F4F0E7;
+        color: #53645B;
+        border-bottom: 1px solid #E5E7E1;
+        font-size: 11px;
+        font-weight: 750;
+        letter-spacing: .45px;
+        text-transform: uppercase;
+        white-space: nowrap;
+        vertical-align: middle;
+    }
+
+    .user-table tbody td {
+        height: 75px;
+        padding-top: 12px;
+        padding-bottom: 12px;
+        color: #3D4841;
+        border-color: #EEF0EB;
+        font-size: 13px;
+        vertical-align: middle;
+    }
+
+    .user-table tbody tr:hover {
+        background: #FAF8F2;
+    }
+
+    .user-name {
+        color: #252A27;
+        font-size: 13px;
+        font-weight: 700;
+        overflow-wrap: anywhere;
+    }
+
+    .user-username {
+        color: #7A847E;
+        font-size: 11px;
+    }
+
+    .role-badge,
+    .status-badge {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 6px 10px;
+        border-radius: 30px;
+        font-size: 11px;
+        font-weight: 700;
+        white-space: nowrap;
+    }
+
+    .role-badge {
+        background: #E8F0EA;
+        color: #173F35;
+    }
+
+    .status-active {
+        background: #E7F5EB;
+        color: #16713B;
+    }
+
+    .status-inactive {
+        background: #F0F1EF;
+        color: #68736D;
+    }
+
+    .action-buttons {
+        display: flex;
+        justify-content: flex-end;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 6px;
+    }
+
+    .action-btn {
+        display: inline-flex;
+        justify-content: center;
+        align-items: center;
+        min-height: 31px;
+        padding: 6px 10px;
+        border-radius: 6px;
+        font-size: 11px;
+        font-weight: 650;
+        white-space: nowrap;
+        transition: .2s ease;
+    }
+
+    .details-btn {
+        color: #173F35;
+        background: #E8F0EA;
+        border: 1px solid #D5E4D9;
+        text-decoration: none;
+    }
+
+    .details-btn:hover {
+        color: #FFFFFF;
+        background: #173F35;
+    }
+
+    .role-btn {
+        color: #94651C;
+        background: #FFF6E5;
+        border: 1px solid #F0DDB8;
+    }
+
+    .role-btn:hover {
+        color: #FFFFFF;
+        background: #A97927;
+        border-color: #A97927;
+    }
+
+    .status-btn {
+        color: #53645B;
+        background: #FFFFFF;
+        border: 1px solid #DDE3DC;
+    }
+
+    .status-btn:hover {
+        color: #173F35;
+        background: #E8F0EA;
+        border-color: #B9CCBE;
+    }
+
+    .empty-state {
+        padding: 55px 20px !important;
+        color: #68736D !important;
+        text-align: center;
+    }
+
+    .empty-state i {
+        display: block;
+        color: #9BA99F;
+        font-size: 35px;
+        margin-bottom: 12px;
+    }
+
+    @media (max-width: 767px) {
+        .user-management-page {
+            padding: 20px 12px 30px;
+        }
+
+        .page-heading {
+            font-size: 23px;
+        }
+
+        .filter-card {
+            padding: 16px;
+        }
+
+        .table-heading {
+            padding: 15px 16px;
+        }
+
+        .primary-action {
+            width: 100%;
+            justify-content: center;
+            text-align: center;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="user-management-page">
+
+    <!-- Page Header -->
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+        <div>
+            <h2 class="page-heading">User Management</h2>
+            <p class="page-subtitle">
+                Manage library accounts and access roles.
+            </p>
+        </div>
+
+        <a href="{% url 'librarian_add' %}" class="primary-action">
+            <i class="bi bi-person-plus me-1"></i>
+            Add Librarian
+        </a>
+    </div>
+
+    <!-- Search and Filters -->
+    <div class="management-card mb-4">
+        <div class="filter-card">
+            <form method="get" class="row g-3 align-items-end">
+
+                <div class="col-12 col-lg-5">
+                    <label class="filter-label">Search Accounts</label>
+                    <input
+                        type="search"
+                        name="q"
+                        value="{{ query }}"
+                        class="filter-control"
+                        placeholder="Search username, name or email">
+                </div>
+
+                <div class="col-6 col-lg-2">
+                    <label class="filter-label">Role</label>
+                    <select name="role" class="filter-control">
+                        <option value="">All Roles</option>
+                        <option value="Admin" {% if selected_role == 'Admin' %}selected{% endif %}>Admin</option>
+                        <option value="Librarian" {% if selected_role == 'Librarian' %}selected{% endif %}>Librarian</option>
+                        <option value="Member" {% if selected_role == 'Member' %}selected{% endif %}>Member</option>
+                    </select>
+                </div>
+
+                <div class="col-6 col-lg-2">
+                    <label class="filter-label">Account Status</label>
+                    <select name="status" class="filter-control">
+                        <option value="">All Statuses</option>
+                        <option value="Active" {% if selected_status == 'Active' %}selected{% endif %}>Active</option>
+                        <option value="Inactive" {% if selected_status == 'Inactive' %}selected{% endif %}>Inactive</option>
+                    </select>
+                </div>
+
+                <div class="col-6 col-lg-1">
+                    <button type="submit" class="filter-button">
+                        <i class="bi bi-funnel me-1"></i> Filter
+                    </button>
+                </div>
+
+                <div class="col-6 col-lg-2">
+                    <a href="{% url 'user_list' %}" class="reset-button">
+                        <i class="bi bi-arrow-counterclockwise me-1"></i> Reset
+                    </a>
+                </div>
+
+            </form>
+        </div>
+    </div>
+
+    <!-- User Accounts Table -->
+    <div class="management-card">
+
+        <div class="table-heading d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <h5>
+                <i class="bi bi-people me-2"></i>
+                Registered Accounts
+            </h5>
+
+            <span class="account-count-label">
+                {{ users|length }} account(s)
+            </span>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table table-hover align-middle user-table">
+                <thead>
+                    <tr>
+                        <th class="ps-3">User</th>
+                        <th>Email</th>
+                        <th>Role</th>
+                        <th>Status</th>
+                        <th>Joined</th>
+                        <th class="text-end pe-3">Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for item in users %}
+                    <tr>
+
+                        <td class="ps-3">
+                            <div class="user-name">
+                                {{ item.first_name }} {{ item.last_name }}
+                            </div>
+                            <small class="user-username">
+                                @{{ item.username }}
+                            </small>
+                        </td>
+
+                        <td>{{ item.email|default:"—" }}</td>
+
+                        <td>
+                            <span class="role-badge">
+                                {{ item.role }}
+                            </span>
+                        </td>
+
+                        <td>
+                            {% if item.account_status == 'Active' %}
+                                <span class="status-badge status-active">
+                                    <i class="bi bi-check-circle me-1"></i> Active
+                                </span>
+                            {% else %}
+                                <span class="status-badge status-inactive">
+                                    <i class="bi bi-pause-circle me-1"></i> Inactive
+                                </span>
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            {{ item.date_joined|date:"d M Y" }}
+                        </td>
+
+                        <td class="text-end pe-3">
+                            <div class="action-buttons">
+
+                                <a href="{% url 'user_detail' item.id %}"
+                                   class="action-btn details-btn">
+                                    <i class="bi bi-eye me-1"></i> Details
+                                </a>
+
+                                {% if item.role != 'Admin' and item.auth_user_id != request.user.id %}
+
+                                    <form method="post"
+                                          action="{% url 'user_update' item.id %}"
+                                          class="d-inline">
+                                        {% csrf_token %}
+
+                                        <input type="hidden"
+                                               name="role"
+                                               value="{% if item.role == 'Member' %}Librarian{% else %}Member{% endif %}">
+
+                                        <input type="hidden"
+                                               name="status"
+                                               value="{{ item.account_status }}">
+
+                                        <button type="submit"
+                                                class="action-btn role-btn"
+                                                onclick="return confirm('Change this user role?');">
+                                            <i class="bi bi-arrow-left-right me-1"></i>
+                                            Change Role
+                                        </button>
+                                    </form>
+
+                                    <form method="post"
+                                          action="{% url 'user_update' item.id %}"
+                                          class="d-inline">
+                                        {% csrf_token %}
+
+                                        <input type="hidden"
+                                               name="role"
+                                               value="{{ item.role }}">
+
+                                        <input type="hidden"
+                                               name="status"
+                                               value="{% if item.account_status == 'Active' %}Inactive{% else %}Active{% endif %}">
+
+                                        <button type="submit"
+                                                class="action-btn status-btn"
+                                                onclick="return confirm('Change account status?');">
+                                            {% if item.account_status == 'Active' %}
+                                                <i class="bi bi-person-slash me-1"></i> Deactivate
+                                            {% else %}
+                                                <i class="bi bi-person-check me-1"></i> Activate
+                                            {% endif %}
+                                        </button>
+                                    </form>
+
+                                {% endif %}
+
+                            </div>
+                        </td>
+
+                    </tr>
+
+                    {% empty %}
+                    <tr>
+                        <td colspan="6" class="empty-state">
+                            <i class="bi bi-people"></i>
+                            <strong>No user accounts found.</strong>
+                            <div class="small mt-2">
+                                Try changing your search or filter options.
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
+{% endblock %}

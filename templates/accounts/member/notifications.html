@@ -1,0 +1,416 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Notifications | WiseDom Library{% endblock %}
+
+{% block extra_css %}
+<style>
+    .notification-page {
+        width: 100%;
+        max-width: 1100px;
+        margin: 0 auto;
+        padding: 28px 18px 40px;
+    }
+
+    .notification-heading {
+        color: #173F35;
+        font-size: 27px;
+        font-weight: 750;
+        margin-bottom: 6px;
+    }
+
+    .notification-subtitle {
+        color: #68736D;
+        font-size: 13px;
+        margin: 0;
+        line-height: 1.6;
+    }
+
+    .mark-all-button {
+        min-height: 40px;
+        padding: 9px 15px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        background: #FFFFFF;
+        border: 1px solid #537D6D;
+        border-radius: 8px;
+        color: #245B4B;
+        font-size: 12px;
+        font-weight: 650;
+        transition: .2s ease;
+    }
+
+    .mark-all-button:hover {
+        background: #173F35;
+        border-color: #173F35;
+        color: #FFFFFF;
+    }
+
+    .notification-card {
+        width: 100%;
+        background: #FFFFFF;
+        border: 1px solid #E5E7E1;
+        border-radius: 13px;
+        box-shadow: 0 4px 16px rgba(23, 63, 53, .055);
+        overflow: hidden;
+    }
+
+    .notification-card-header {
+        min-height: 84px;
+        padding: 17px 21px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 14px;
+        background: #FAF8F2;
+        border-bottom: 1px solid #E5E7E1;
+    }
+
+    .notification-section-title {
+        color: #173F35;
+        font-size: 16px;
+        font-weight: 750;
+        margin: 0 0 5px;
+    }
+
+    .notification-count-text {
+        color: #68736D;
+        font-size: 12px;
+        margin: 0;
+    }
+
+    .notification-new-count {
+        min-height: 29px;
+        padding: 6px 11px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        background: #E8F0EA;
+        color: #173F35;
+        border-radius: 30px;
+        font-size: 11px;
+        font-weight: 750;
+        white-space: nowrap;
+    }
+
+    .notification-card-body {
+        padding: 21px;
+    }
+
+    .notification-item {
+        width: 100%;
+        min-height: 100px;
+        display: flex;
+        align-items: flex-start;
+        gap: 15px;
+        padding: 17px;
+        margin-bottom: 13px;
+        border: 1px solid #E5E7E1;
+        border-radius: 11px;
+        background: #FFFFFF;
+        transition: background .2s ease, border-color .2s ease;
+    }
+
+    .notification-item:last-child {
+        margin-bottom: 0;
+    }
+
+    .notification-item.unread {
+        background: #F1F6F1;
+        border-color: #D5E4D9;
+    }
+
+    .notification-item:hover {
+        border-color: #B8CFC0;
+    }
+
+    .notification-icon {
+        width: 44px;
+        height: 44px;
+        flex: 0 0 44px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 50%;
+        background: #EEF0EB;
+        color: #68736D;
+        font-size: 19px;
+    }
+
+    .notification-item.unread .notification-icon {
+        background: #173F35;
+        color: #FFFFFF;
+    }
+
+    .notification-content {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .notification-topline {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 12px;
+    }
+
+    .notification-title {
+        color: #252A27;
+        font-size: 13px;
+        font-weight: 750;
+        line-height: 1.5;
+    }
+
+    .notification-item.unread .notification-title {
+        color: #173F35;
+    }
+
+    .notification-time {
+        color: #87918A;
+        font-size: 10px;
+        line-height: 1.5;
+        white-space: nowrap;
+    }
+
+    .notification-message {
+        color: #53645B;
+        font-size: 12px;
+        line-height: 1.7;
+        margin: 8px 0 0;
+        overflow-wrap: anywhere;
+        white-space: normal;
+    }
+
+    .notification-new-badge {
+        flex: 0 0 auto;
+        padding: 5px 9px;
+        border-radius: 30px;
+        background: #173F35;
+        color: #FFFFFF;
+        font-size: 9px;
+        font-weight: 750;
+        white-space: nowrap;
+    }
+
+    .notification-empty {
+        min-height: 260px;
+        padding: 35px 20px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+    }
+
+    .notification-empty-icon {
+        width: 68px;
+        height: 68px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 16px;
+        border-radius: 50%;
+        background: #E8F0EA;
+        color: #173F35;
+        font-size: 29px;
+    }
+
+    .notification-empty h3 {
+        color: #173F35;
+        font-size: 16px;
+        font-weight: 750;
+        margin-bottom: 7px;
+    }
+
+    .notification-empty p {
+        max-width: 350px;
+        color: #68736D;
+        font-size: 12px;
+        line-height: 1.7;
+        margin: 0;
+    }
+
+    @media (max-width: 767px) {
+        .notification-page {
+            padding: 20px 12px 30px;
+        }
+
+        .notification-heading {
+            font-size: 23px;
+        }
+
+        .notification-card-header {
+            min-height: 76px;
+            padding: 15px 16px;
+        }
+
+        .notification-card-body {
+            padding: 14px;
+        }
+
+        .notification-item {
+            gap: 11px;
+            padding: 13px;
+            min-height: 90px;
+        }
+
+        .notification-icon {
+            width: 39px;
+            height: 39px;
+            flex-basis: 39px;
+            font-size: 17px;
+        }
+
+        .notification-topline {
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .notification-time {
+            white-space: normal;
+        }
+    }
+
+    @media (max-width: 420px) {
+        .notification-page {
+            padding-left: 9px;
+            padding-right: 9px;
+        }
+
+        .mark-all-button {
+            width: 100%;
+        }
+
+        .notification-card-body {
+            padding: 10px;
+        }
+
+        .notification-item {
+            padding: 11px;
+        }
+
+        .notification-new-badge {
+            font-size: 8px;
+            padding: 4px 7px;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="notification-page">
+
+    <!-- Page Header -->
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+        <div>
+            <h1 class="notification-heading">
+                My Notifications
+            </h1>
+            <p class="notification-subtitle">
+                Stay updated about your library activity.
+            </p>
+        </div>
+
+        {% if unread_count > 0 %}
+        <form method="post" action="{% url 'member_notifications' %}">
+            {% csrf_token %}
+            <button type="submit" class="mark-all-button">
+                <i class="bi bi-check2-all"></i>
+                Mark All as Read
+            </button>
+        </form>
+        {% endif %}
+    </div>
+
+    <!-- Notification Centre -->
+    <div class="notification-card">
+
+        <div class="notification-card-header">
+            <div>
+                <h2 class="notification-section-title">
+                    <i class="bi bi-bell-fill me-2"></i>
+                    Notification Centre
+                </h2>
+
+                <p class="notification-count-text">
+                    {{ unread_count }} unread notification(s)
+                </p>
+            </div>
+
+            <span class="notification-new-count">
+                <i class="bi bi-bell"></i>
+                {{ unread_count }} New
+            </span>
+        </div>
+
+        <div class="notification-card-body">
+
+            {% for notification in notifications %}
+            <div class="notification-item {% if not notification.is_read %}unread{% endif %}">
+
+                <!-- Bell Icon -->
+                <div class="notification-icon">
+                    {% if notification.is_read %}
+                        <i class="bi bi-bell"></i>
+                    {% else %}
+                        <i class="bi bi-bell-fill"></i>
+                    {% endif %}
+                </div>
+
+                <!-- Notification Content -->
+                <div class="notification-content">
+
+                    <div class="notification-topline">
+                        <div class="notification-title">
+                            {% if notification.is_read %}
+                                Library Notification
+                            {% else %}
+                                New Notification
+                            {% endif %}
+                        </div>
+
+                        <small class="notification-time">
+                            <i class="bi bi-clock me-1"></i>
+                            {{ notification.created_at|date:"d M Y, h:i A" }}
+                        </small>
+                    </div>
+
+                    <p class="notification-message">
+                        {{ notification.message }}
+                    </p>
+
+                </div>
+
+                <!-- Unread Badge -->
+                {% if not notification.is_read %}
+                    <span class="notification-new-badge">
+                        NEW
+                    </span>
+                {% endif %}
+
+            </div>
+
+            {% empty %}
+            <div class="notification-empty">
+
+                <div class="notification-empty-icon">
+                    <i class="bi bi-bell-slash"></i>
+                </div>
+
+                <h3>No notifications</h3>
+
+                <p>
+                    You are all caught up. New library updates will appear here.
+                </p>
+
+            </div>
+            {% endfor %}
+
+        </div>
+    </div>
+
+</div>
+{% endblock %}

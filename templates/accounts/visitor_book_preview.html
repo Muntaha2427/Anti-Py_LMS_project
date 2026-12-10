@@ -1,0 +1,262 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Explore Books | WiseDom</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #FAF8F2;
+            font-family: Arial, sans-serif;
+            color: #252A27;
+        }
+
+        .navbar {
+            background: #173F35;
+            padding: 18px 0;
+        }
+
+        .navbar a {
+            color: white;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .page-title {
+            color: #173F35;
+            font-weight: 750;
+        }
+
+        .book-card {
+            border: 0;
+            border-radius: 18px;
+            padding: 24px;
+            height: 100%;
+            min-height: 270px;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .book-card:hover {
+            transform: translateY(-9px);
+            box-shadow: 0 14px 30px rgba(0, 0, 0, 0.13);
+        }
+
+        /* Individual card colour palettes */
+
+        .book-card:nth-child(6n + 1) {
+            background: #E4F0E8;
+            color: #244B38;
+        }
+
+        .book-card:nth-child(6n + 2) {
+            background: #E5ECF8;
+            color: #29446D;
+        }
+
+        .book-card:nth-child(6n + 3) {
+            background: #F8E9D9;
+            color: #76502F;
+        }
+
+        .book-card:nth-child(6n + 4) {
+            background: #F0E6F5;
+            color: #60416F;
+        }
+
+        .book-card:nth-child(6n + 5) {
+            background: #F8E5E5;
+            color: #784343;
+        }
+
+        .book-card:nth-child(6n + 6) {
+            background: #E2F0F0;
+            color: #285A5A;
+        }
+
+        .book-icon {
+            font-size: 28px;
+            margin-bottom: 14px;
+            opacity: 0.8;
+        }
+
+        .book-card h5 {
+            font-weight: 750;
+            margin-bottom: 18px;
+            line-height: 1.4;
+        }
+
+        .book-detail {
+            margin-bottom: 10px;
+            font-size: 14px;
+            line-height: 1.5;
+            overflow-wrap: anywhere;
+        }
+
+        .book-detail strong {
+            font-weight: 700;
+        }
+
+        .status-label {
+            display: inline-block;
+            padding: 5px 11px;
+            border-radius: 20px;
+            background: rgba(255, 255, 255, 0.65);
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .search-btn {
+            background: #173F35;
+            color: white;
+            border: none;
+        }
+
+        .search-btn:hover {
+            background: #102F28;
+            color: white;
+        }
+
+        .form-control:focus {
+            border-color: #397B62;
+            box-shadow: 0 0 0 0.2rem rgba(57, 123, 98, 0.15);
+        }
+
+        .book-count {
+            color: #64736B;
+            font-size: 14px;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .book-card {
+                transition: none;
+            }
+
+            .book-card:hover {
+                transform: none;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<nav class="navbar">
+    <div class="container d-flex justify-content-between">
+        <a href="{% url 'welcome' %}" class="fs-4">
+            <i class="bi bi-book-half me-2"></i>WiseDom
+        </a>
+
+        <div>
+            <a href="{% url 'login' %}" class="me-3">Login</a>
+            <a href="{% url 'register' %}">Register</a>
+        </div>
+    </div>
+</nav>
+
+<div class="container py-5">
+
+    <h2 class="page-title mb-3">
+        <i class="bi bi-bookshelf me-2"></i>Explore Our Books
+    </h2>
+
+
+    <form method="get"
+          action="{% url 'visitor_book_preview' %}"
+          class="row g-2 mb-4">
+
+        <div class="col-md-10">
+            <input type="text"
+                   name="q"
+                   value="{{ query }}"
+                   class="form-control form-control-lg"
+                   placeholder="Search by title, author, ISBN or category">
+        </div>
+
+        <div class="col-md-2">
+            <button class="btn search-btn btn-lg w-100" type="submit">
+                <i class="bi bi-search me-1"></i> Search
+            </button>
+        </div>
+    </form>
+
+    <div class="book-count mb-3">
+        <i class="bi bi-book me-1"></i>
+        Explore the available collection
+    </div>
+
+    <div class="row g-4">
+
+        {% for book in books %}
+        <div class="col-lg-4 col-md-6 col-sm-12">
+
+            <div class="book-card">
+
+                <div class="book-icon">
+                    <i class="bi bi-book"></i>
+                </div>
+
+                <h5>{{ book.title }}</h5>
+
+                <p class="book-detail">
+                    <strong><i class="bi bi-person me-1"></i>Author:</strong>
+                    {{ book.author }}
+                </p>
+
+                <p class="book-detail">
+                    <strong><i class="bi bi-bookmark me-1"></i>Category:</strong>
+                    {{ book.category.category_name|default:"Uncategorized" }}
+                </p>
+
+                <p class="book-detail">
+                    <strong><i class="bi bi-upc me-1"></i>ISBN:</strong>
+                    {{ book.isbn|default:"Not available" }}
+                </p>
+
+                <p class="book-detail mb-0">
+                    <strong><i class="bi bi-check-circle me-1"></i>Status:</strong>
+                    <span class="status-label">
+                        {{ book.availability_status }}
+                    </span>
+                </p>
+
+            </div>
+        </div>
+
+        {% empty %}
+        <div class="col-12">
+            <div class="alert alert-warning">
+                <i class="bi bi-exclamation-circle me-2"></i>
+                No books found. Try another search.
+            </div>
+        </div>
+        {% endfor %}
+
+    </div>
+
+    <div class="mt-5">
+        <a href="{% url 'welcome' %}" class="btn btn-outline-success">
+            <i class="bi bi-house me-1"></i> Back to Home
+        </a>
+
+        <a href="{% url 'login' %}" class="btn search-btn">
+            <i class="bi bi-box-arrow-in-right me-1"></i>
+            Login to Borrow Books
+        </a>
+    </div>
+
+</div>
+
+</body>
+</html>

@@ -1,0 +1,669 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Librarian Reports | WiseDom Library{% endblock %}
+
+{% block extra_css %}
+<style>
+    .reports-page {
+        width: 100%;
+        max-width: 1550px;
+        margin: auto;
+        padding: 26px 18px 40px;
+    }
+
+    .reports-heading {
+        color: #173F35;
+        font-size: 26px;
+        font-weight: 750;
+        margin-bottom: 6px;
+    }
+
+    .reports-subtitle {
+        color: #68736D;
+        font-size: 13px;
+        margin: 0;
+    }
+
+    .report-section-title {
+        color: #173F35;
+        font-size: 17px;
+        font-weight: 750;
+        margin: 0 0 15px;
+    }
+
+    .report-card {
+        height: 100%;
+        min-height: 118px;
+        background: #FFFFFF;
+        border: 1px solid #E5E7E1;
+        border-radius: 12px;
+        box-shadow: 0 3px 13px rgba(23,63,53,.05);
+    }
+
+    .report-card-body {
+        min-height: 118px;
+        padding: 19px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+    }
+
+    .report-card-label {
+        color: #68736D;
+        font-size: 12px;
+        font-weight: 600;
+    }
+
+    .report-card-value {
+        color: #173F35;
+        font-size: 27px;
+        font-weight: 800;
+        margin: 9px 0 0;
+        overflow-wrap: anywhere;
+    }
+
+    .report-card-value.danger { color: #DC2626; }
+    .report-card-value.success { color: #16834A; }
+    .report-card-value.money { font-size: 22px; }
+
+    .chart-card,
+    .report-table-card {
+        height: 100%;
+        background: #FFFFFF;
+        border: 1px solid #E5E7E1;
+        border-radius: 12px;
+        box-shadow: 0 3px 13px rgba(23,63,53,.05);
+        overflow: hidden;
+    }
+
+    .chart-card-header,
+    .report-table-header {
+        min-height: 60px;
+        padding: 16px 20px;
+        display: flex;
+        align-items: center;
+        background: #FAF8F2;
+        border-bottom: 1px solid #E5E7E1;
+    }
+
+    .chart-title,
+    .report-table-title {
+        color: #173F35;
+        font-size: 15px;
+        font-weight: 750;
+        margin: 0;
+    }
+
+    .chart-body {
+        height: 310px;
+        padding: 20px;
+        position: relative;
+    }
+
+    .chart-body canvas {
+        width: 100% !important;
+        height: 100% !important;
+    }
+
+    .report-table {
+        min-width: 650px;
+        margin: 0;
+        vertical-align: middle;
+    }
+
+    .report-table thead th {
+        height: 49px;
+        padding: 13px 16px;
+        background: #F4F0E7;
+        color: #53645B;
+        border-bottom: 1px solid #E5E7E1;
+        font-size: 11px;
+        font-weight: 750;
+        text-transform: uppercase;
+        white-space: nowrap;
+    }
+
+    .report-table tbody td {
+        height: 59px;
+        padding: 12px 16px;
+        color: #3E4942;
+        border-bottom: 1px solid #EEF0EB;
+        font-size: 12px;
+    }
+
+    .report-table tbody tr:last-child td { border-bottom: 0; }
+    .report-table tbody tr:hover { background: #FAF8F2; }
+
+    .report-badge {
+        display: inline-flex;
+        justify-content: center;
+        min-width: 76px;
+        padding: 6px 10px;
+        border-radius: 30px;
+        font-size: 10px;
+        font-weight: 750;
+        white-space: nowrap;
+    }
+
+    .badge-returned { color: #166534; background: #DCFCE7; }
+    .badge-issued { color: #245B4B; background: #E8F0EA; }
+    .badge-overdue { color: #B91C1C; background: #FEE2E2; }
+
+    .report-empty {
+        padding: 28px 15px !important;
+        color: #87918A !important;
+        text-align: center;
+    }
+
+    @media (max-width: 767px) {
+        .reports-page { padding: 20px 12px 30px; }
+        .reports-heading { font-size: 22px; }
+        .report-card, .report-card-body { min-height: 105px; }
+        .report-card-body { padding: 14px; }
+        .report-card-value { font-size: 23px; }
+        .report-card-value.money { font-size: 18px; }
+        .chart-body { height: 270px; padding: 14px; }
+        .chart-card-header, .report-table-header { padding: 14px 15px; }
+        .report-table { min-width: 600px; }
+    }
+
+    @media (max-width: 380px) {
+        .reports-page { padding-left: 8px; padding-right: 8px; }
+        .report-card-body { padding: 11px; }
+        .report-card-label { font-size: 11px; }
+        .report-card-value { font-size: 21px; }
+        .report-card-value.money { font-size: 16px; }
+    }
+</style>
+{% endblock %}
+
+
+{% block content %}
+<div class="reports-page">
+
+    <!-- Page Heading -->
+    <div class="mb-4">
+        <h1 class="reports-heading">
+            <i class="bi bi-bar-chart-line-fill me-2"></i>
+            Library Operations Report
+        </h1>
+        <p class="reports-subtitle">
+            Books, members, borrowing and fine summaries.
+        </p>
+    </div>
+
+    <!-- General Summary -->
+    <div class="row g-3 mb-4">
+
+        {% for label, value in report_cards %}
+        <div class="col-6 col-lg-3">
+            <div class="report-card">
+                <div class="report-card-body">
+                    <span class="report-card-label">{{ label }}</span>
+                    <h3 class="report-card-value">{{ value }}</h3>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+
+        <div class="col-6 col-lg-3">
+            <div class="report-card">
+                <div class="report-card-body">
+                    <span class="report-card-label">Total Books</span>
+                    <h3 class="report-card-value">{{ total_books }}</h3>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-6 col-lg-3">
+            <div class="report-card">
+                <div class="report-card-body">
+                    <span class="report-card-label">Available Books</span>
+                    <h3 class="report-card-value">{{ available_books }}</h3>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-6 col-lg-3">
+            <div class="report-card">
+                <div class="report-card-body">
+                    <span class="report-card-label">Categories</span>
+                    <h3 class="report-card-value">{{ total_categories }}</h3>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-6 col-lg-3">
+            <div class="report-card">
+                <div class="report-card-body">
+                    <span class="report-card-label">Total Members</span>
+                    <h3 class="report-card-value">{{ total_members }}</h3>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Borrowing Summary -->
+    <h2 class="report-section-title">
+        <i class="bi bi-arrow-left-right me-2"></i>
+        Borrowing Summary
+    </h2>
+
+    <div class="row g-3 mb-4">
+
+        <div class="col-6 col-lg-3">
+            <div class="report-card"><div class="report-card-body">
+                <span class="report-card-label">All Loans</span>
+                <h3 class="report-card-value">{{ total_loans }}</h3>
+            </div></div>
+        </div>
+
+        <div class="col-6 col-lg-3">
+            <div class="report-card"><div class="report-card-body">
+                <span class="report-card-label">Issued</span>
+                <h3 class="report-card-value">{{ issued_loans }}</h3>
+            </div></div>
+        </div>
+
+        <div class="col-6 col-lg-3">
+            <div class="report-card"><div class="report-card-body">
+                <span class="report-card-label">Returned</span>
+                <h3 class="report-card-value success">{{ returned_loans }}</h3>
+            </div></div>
+        </div>
+
+        <div class="col-6 col-lg-3">
+            <div class="report-card"><div class="report-card-body">
+                <span class="report-card-label">Overdue</span>
+                <h3 class="report-card-value danger">{{ overdue_loans }}</h3>
+            </div></div>
+        </div>
+
+    </div>
+
+    <!-- Fine Summary -->
+    <h2 class="report-section-title">
+        <i class="bi bi-cash-coin me-2"></i>
+        Fine Summary
+    </h2>
+
+    <div class="row g-3 mb-4">
+
+        <div class="col-6 col-lg-3">
+            <div class="report-card"><div class="report-card-body">
+                <span class="report-card-label">Fine Records</span>
+                <h3 class="report-card-value">{{ fine_count }}</h3>
+            </div></div>
+        </div>
+
+        <div class="col-6 col-lg-3">
+            <div class="report-card"><div class="report-card-body">
+                <span class="report-card-label">Total Fines</span>
+                <h3 class="report-card-value money">
+                    ৳{{ total_fines|default:0|floatformat:2 }}
+                </h3>
+            </div></div>
+        </div>
+
+        <div class="col-6 col-lg-3">
+            <div class="report-card"><div class="report-card-body">
+                <span class="report-card-label">Paid Fines</span>
+                <h3 class="report-card-value money success">
+                    ৳{{ paid_fines|default:0|floatformat:2 }}
+                </h3>
+            </div></div>
+        </div>
+
+        <div class="col-6 col-lg-3">
+            <div class="report-card"><div class="report-card-body">
+                <span class="report-card-label">Unpaid Fines</span>
+                <h3 class="report-card-value money danger">
+                    ৳{{ unpaid_fines|default:0|floatformat:2 }}
+                </h3>
+            </div></div>
+        </div>
+
+    </div>
+
+    <!-- Charts -->
+    <h2 class="report-section-title">
+        <i class="bi bi-graph-up-arrow me-2"></i>
+        Visual Analytics
+    </h2>
+
+    <div class="row g-3 mb-4">
+
+        <!-- Borrowing Doughnut Chart -->
+        <div class="col-12 col-lg-5">
+            <div class="chart-card">
+                <div class="chart-card-header">
+                    <h3 class="chart-title">
+                        <i class="bi bi-pie-chart-fill me-2"></i>
+                        Borrowing Overview
+                    </h3>
+                </div>
+                <div class="chart-body">
+                    <canvas id="borrowingChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Category Bar Chart -->
+        <div class="col-12 col-lg-7">
+            <div class="chart-card">
+                <div class="chart-card-header">
+                    <h3 class="chart-title">
+                        <i class="bi bi-bar-chart-fill me-2"></i>
+                        Books by Category
+                    </h3>
+                </div>
+                <div class="chart-body">
+                    <canvas id="categoryChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Fine Bar Chart -->
+        <div class="col-12">
+            <div class="chart-card">
+                <div class="chart-card-header">
+                    <h3 class="chart-title">
+                        <i class="bi bi-cash-stack me-2"></i>
+                        Paid vs Unpaid Fines
+                    </h3>
+                </div>
+                <div class="chart-body">
+                    <canvas id="fineChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Hidden Category Data for Chart -->
+    <div id="categoryChartData" hidden>
+        {% for category in category_stats %}
+            <span
+                data-label="{{ category.category_name|escape }}"
+                data-value="{{ category.book_count|default:0 }}">
+            </span>
+        {% endfor %}
+    </div>
+
+    <!-- Books by Category Table -->
+    <div class="report-table-card mb-4">
+        <div class="report-table-header">
+            <h2 class="report-table-title">
+                <i class="bi bi-bookmark-fill me-2"></i>
+                Books by Category
+            </h2>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table table-hover report-table">
+                <thead>
+                    <tr>
+                        <th class="ps-4">Category</th>
+                        <th class="text-end pe-4">Book Count</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for category in category_stats %}
+                    <tr>
+                        <td class="ps-4 fw-semibold">{{ category.category_name }}</td>
+                        <td class="text-end pe-4">{{ category.book_count }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="2" class="report-empty">
+                            No categories found.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Recent Borrowing Records -->
+    <div class="report-table-card">
+        <div class="report-table-header">
+            <h2 class="report-table-title">
+                <i class="bi bi-clock-history me-2"></i>
+                Recent Borrowing Records
+            </h2>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table table-hover report-table">
+                <thead>
+                    <tr>
+                        <th class="ps-4">Member</th>
+                        <th>Book</th>
+                        <th>Issue Date</th>
+                        <th>Due Date</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for loan in recent_loans %}
+                    <tr>
+                        <td class="ps-4 fw-semibold">{{ loan.member.username }}</td>
+                        <td>{{ loan.book.title }}</td>
+                        <td>{{ loan.issue_date|date:"d M Y" }}</td>
+                        <td>{{ loan.expected_return_date|date:"d M Y" }}</td>
+                        <td>
+                            {% if loan.status == 'Returned' %}
+                                <span class="report-badge badge-returned">Returned</span>
+                            {% elif loan.status == 'Overdue' %}
+                                <span class="report-badge badge-overdue">Overdue</span>
+                            {% else %}
+                                <span class="report-badge badge-issued">Issued</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="5" class="report-empty">
+                            No borrowing records found.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
+{% endblock %}
+
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+
+    // Forest Green + Cream Chart Theme
+    const forestGreen = '#173F35';
+    const forestLight = '#6F9B83';
+    const creamGold = '#D5B98C';
+    const dangerRed = '#DC6262';
+
+    const chartFont = {
+        family: 'Inter, sans-serif'
+    };
+
+    // 1. Borrowing Overview Doughnut Chart
+    const borrowingCanvas = document.getElementById('borrowingChart');
+
+    if (borrowingCanvas) {
+        new Chart(borrowingCanvas, {
+            type: 'doughnut',
+            data: {
+                labels: ['Issued', 'Returned', 'Overdue'],
+                datasets: [{
+                    data: [
+                        Number('{{ issued_loans|default:0 }}'),
+                        Number('{{ returned_loans|default:0 }}'),
+                        Number('{{ overdue_loans|default:0 }}')
+                    ],
+                    backgroundColor: [
+                        forestGreen,
+                        forestLight,
+                        dangerRed
+                    ],
+                    borderColor: '#FFFFFF',
+                    borderWidth: 3,
+                    hoverOffset: 7
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                cutout: '65%',
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: {
+                            usePointStyle: true,
+                            padding: 18,
+                            font: chartFont
+                        }
+                    }
+                }
+            }
+        });
+    }
+
+    // 2. Books by Category Bar Chart
+    const categoryCanvas = document.getElementById('categoryChart');
+    const categoryElements = document.querySelectorAll(
+        '#categoryChartData span'
+    );
+
+    const categoryLabels = [];
+    const categoryValues = [];
+
+    categoryElements.forEach(function (item) {
+        categoryLabels.push(item.dataset.label);
+        categoryValues.push(Number(item.dataset.value) || 0);
+    });
+
+    if (categoryCanvas) {
+        new Chart(categoryCanvas, {
+            type: 'bar',
+            data: {
+                labels: categoryLabels,
+                datasets: [{
+                    label: 'Number of Books',
+                    data: categoryValues,
+                    backgroundColor: forestGreen,
+                    hoverBackgroundColor: forestLight,
+                    borderRadius: 7,
+                    maxBarThickness: 45
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                },
+                scales: {
+                    x: {
+                        ticks: {
+                            font: chartFont
+                        },
+                        grid: {
+                            display: false
+                        }
+                    },
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            precision: 0,
+                            font: chartFont
+                        },
+                        grid: {
+                            color: '#EEF0EB'
+                        }
+                    }
+                }
+            }
+        });
+    }
+
+    // 3. Paid vs Unpaid Fine Bar Chart
+    const fineCanvas = document.getElementById('fineChart');
+
+    if (fineCanvas) {
+        new Chart(fineCanvas, {
+            type: 'bar',
+            data: {
+                labels: ['Paid Fines', 'Unpaid Fines'],
+                datasets: [{
+                    label: 'Fine Amount (BDT)',
+                    data: [
+                        Number('{{ paid_fines|default:0 }}'),
+                        Number('{{ unpaid_fines|default:0 }}')
+                    ],
+                    backgroundColor: [
+                        forestGreen,
+                        creamGold
+                    ],
+                    borderRadius: 8,
+                    maxBarThickness: 100
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        display: false
+                    },
+                    tooltip: {
+                        callbacks: {
+                            label: function (context) {
+                                return 'BDT' + Number(context.raw).toLocaleString(
+                                    'en-BD',
+                                    { minimumFractionDigits: 2 }
+                                );
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    x: {
+                        ticks: {
+                            font: chartFont
+                        },
+                        grid: {
+                            display: false
+                        }
+                    },
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            font: chartFont,
+                            callback: function (value) {
+                                return 'BDT' + value;
+                            }
+                        },
+                        grid: {
+                            color: '#EEF0EB'
+                        }
+                    }
+                }
+            }
+        });
+    }
+
+});
+</script>
+{% endblock %}

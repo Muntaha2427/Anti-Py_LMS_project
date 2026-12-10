@@ -1,0 +1,423 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Member Directory | WiseDom Library{% endblock %}
+
+{% block extra_css %}
+<style>
+    .member-directory-page {
+        width: 100%;
+        max-width: 1550px;
+        margin: 0 auto;
+        padding: 28px 18px 40px;
+    }
+
+    .directory-heading {
+        color: #173F35;
+        font-size: 27px;
+        font-weight: 750;
+        margin-bottom: 6px;
+    }
+
+    .directory-subtitle {
+        color: #68736D;
+        font-size: 13px;
+        margin: 0;
+        line-height: 1.6;
+    }
+
+    .directory-card {
+        width: 100%;
+        background: #FFFFFF;
+        border: 1px solid #E5E7E1;
+        border-radius: 13px;
+        box-shadow: 0 4px 16px rgba(23, 63, 53, .055);
+        overflow: hidden;
+    }
+
+    .directory-search-body {
+        padding: 20px;
+    }
+
+    .directory-search-input {
+        width: 100%;
+        height: 45px;
+        padding: 10px 13px;
+        border: 1px solid #DDE3DC;
+        border-radius: 8px;
+        color: #252A27;
+        background: #FFFFFF;
+        font-size: 13px;
+    }
+
+    .directory-search-input:focus {
+        border-color: #537D6D;
+        box-shadow: 0 0 0 3px rgba(23, 63, 53, .09);
+        outline: none;
+    }
+
+    .directory-search-button,
+    .directory-clear-button {
+        width: 100%;
+        height: 45px;
+        display: inline-flex;
+        justify-content: center;
+        align-items: center;
+        gap: 7px;
+        border-radius: 8px;
+        font-size: 12px;
+        font-weight: 650;
+        text-decoration: none;
+        transition: .2s ease;
+    }
+
+    .directory-search-button {
+        background: #173F35;
+        border: 1px solid #173F35;
+        color: #FFFFFF;
+    }
+
+    .directory-search-button:hover {
+        background: #245B4B;
+        border-color: #245B4B;
+        color: #FFFFFF;
+    }
+
+    .directory-clear-button {
+        background: #FFFFFF;
+        border: 1px solid #DDE3DC;
+        color: #53645B;
+    }
+
+    .directory-clear-button:hover {
+        background: #F4F0E7;
+        color: #173F35;
+    }
+
+    .directory-card-header {
+        min-height: 68px;
+        padding: 16px 21px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        background: #FAF8F2;
+        border-bottom: 1px solid #E5E7E1;
+    }
+
+    .directory-section-title {
+        color: #173F35;
+        font-size: 16px;
+        font-weight: 750;
+        margin: 0;
+    }
+
+    .directory-table {
+        width: 100%;
+        min-width: 900px;
+        margin: 0;
+    }
+
+    .directory-table thead th {
+        height: 52px;
+        padding: 12px 15px;
+        background: #F4F0E7;
+        color: #53645B;
+        border-bottom: 1px solid #E5E7E1;
+        font-size: 10px;
+        font-weight: 750;
+        letter-spacing: .4px;
+        text-transform: uppercase;
+        white-space: nowrap;
+        vertical-align: middle;
+    }
+
+    .directory-table tbody td {
+        height: 76px;
+        padding: 12px 15px;
+        color: #3D4841;
+        border-color: #EEF0EB;
+        font-size: 12px;
+        vertical-align: middle;
+    }
+
+    .directory-table tbody tr:hover {
+        background: #FAF8F2;
+    }
+
+    .member-name {
+        color: #252A27;
+        font-size: 12px;
+        font-weight: 700;
+        line-height: 1.5;
+    }
+
+    .member-username {
+        display: inline-block;
+        color: #7A847E;
+        font-size: 10px;
+        margin-top: 3px;
+    }
+
+    .member-email {
+        min-width: 180px;
+        max-width: 260px;
+        color: #53645B;
+        overflow-wrap: anywhere;
+        line-height: 1.5;
+    }
+
+    .member-account-badge {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 5px;
+        padding: 6px 10px;
+        border-radius: 30px;
+        font-size: 10px;
+        font-weight: 750;
+        white-space: nowrap;
+    }
+
+    .member-active {
+        background: #E7F5EB;
+        color: #16713B;
+    }
+
+    .member-inactive {
+        background: #EEF0EB;
+        color: #68736D;
+    }
+
+    .member-joined-date {
+        color: #53645B;
+        font-size: 11px;
+        white-space: nowrap;
+    }
+
+    .member-view-button {
+        min-width: 112px;
+        min-height: 34px;
+        padding: 7px 11px;
+        display: inline-flex;
+        justify-content: center;
+        align-items: center;
+        gap: 6px;
+        background: #FFFFFF;
+        border: 1px solid #537D6D;
+        border-radius: 7px;
+        color: #245B4B;
+        font-size: 11px;
+        font-weight: 650;
+        text-decoration: none;
+        white-space: nowrap;
+        transition: .2s ease;
+    }
+
+    .member-view-button:hover {
+        background: #173F35;
+        border-color: #173F35;
+        color: #FFFFFF;
+    }
+
+    .directory-empty-state {
+        padding: 55px 20px !important;
+        color: #68736D !important;
+        text-align: center;
+    }
+
+    .directory-empty-icon {
+        width: 54px;
+        height: 54px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        margin: 0 auto 13px;
+        border-radius: 50%;
+        background: #E8F0EA;
+        color: #173F35;
+        font-size: 24px;
+    }
+
+    .directory-empty-state h3 {
+        color: #173F35;
+        font-size: 15px;
+        font-weight: 750;
+        margin-bottom: 5px;
+    }
+
+    .directory-empty-state p {
+        font-size: 12px;
+        margin: 0;
+    }
+
+    @media (max-width: 767px) {
+        .member-directory-page {
+            padding: 20px 12px 30px;
+        }
+
+        .directory-heading {
+            font-size: 23px;
+        }
+
+        .directory-search-body {
+            padding: 15px;
+        }
+
+        .directory-card-header {
+            min-height: 62px;
+            padding: 14px 16px;
+        }
+
+        .directory-table {
+            min-width: 850px;
+        }
+    }
+
+    @media (max-width: 380px) {
+        .member-directory-page {
+            padding-left: 9px;
+            padding-right: 9px;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="member-directory-page">
+
+    <!-- Page Heading -->
+    <div class="mb-4">
+        <h1 class="directory-heading">Member Directory</h1>
+        <p class="directory-subtitle">
+            Find and view library member information.
+        </p>
+    </div>
+
+    <!-- Search Card -->
+    <div class="directory-card mb-4">
+        <div class="directory-search-body">
+            <form method="get">
+                <div class="row g-3 align-items-center">
+
+                    <div class="col-12 col-md-9">
+                        <input
+                            type="search"
+                            name="q"
+                            value="{{ query }}"
+                            class="directory-search-input"
+                            placeholder="Search by name, username or email"
+                            aria-label="Search members">
+                    </div>
+
+                    <div class="col-6 col-md-2">
+                        <button type="submit" class="directory-search-button">
+                            <i class="bi bi-search"></i>
+                            Search
+                        </button>
+                    </div>
+
+                    <div class="col-6 col-md-1">
+                        <a href="{% url 'member_list' %}" class="directory-clear-button">
+                            <i class="bi bi-x-circle"></i>
+                            Clear
+                        </a>
+                    </div>
+
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Members Table -->
+    <div class="directory-card">
+
+        <div class="directory-card-header">
+            <h2 class="directory-section-title">
+                <i class="bi bi-people me-2"></i>
+                Library Members
+            </h2>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table table-hover align-middle directory-table">
+                <thead>
+                    <tr>
+                        <th class="ps-3">Member</th>
+                        <th>Email</th>
+                        <th>Account Status</th>
+                        <th>Joined</th>
+                        <th class="text-end pe-3">Action</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for member in members %}
+                    <tr>
+
+                        <td class="ps-3">
+                            <div class="member-name">
+                                {{ member.first_name }} {{ member.last_name }}
+                            </div>
+                            <small class="member-username">
+                                @{{ member.username }}
+                            </small>
+                        </td>
+
+                        <td>
+                            <div class="member-email">
+                                {{ member.email }}
+                            </div>
+                        </td>
+
+                        <td>
+                            {% if member.account_status == 'Active' %}
+                                <span class="member-account-badge member-active">
+                                    <i class="bi bi-check-circle-fill"></i>
+                                    Active
+                                </span>
+                            {% else %}
+                                <span class="member-account-badge member-inactive">
+                                    <i class="bi bi-pause-circle-fill"></i>
+                                    Inactive
+                                </span>
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            <span class="member-joined-date">
+                                {{ member.date_joined|date:"d M Y" }}
+                            </span>
+                        </td>
+
+                        <td class="text-end pe-3">
+                            <a href="{% url 'member_detail' member.id %}"
+                               class="member-view-button">
+                                <i class="bi bi-eye"></i>
+                                View Details
+                            </a>
+                        </td>
+
+                    </tr>
+
+                    {% empty %}
+                    <tr>
+                        <td colspan="5" class="directory-empty-state">
+                            <div class="directory-empty-icon">
+                                <i class="bi bi-people"></i>
+                            </div>
+
+                            <h3>No members found</h3>
+
+                            <p>
+                                No library members match your search.
+                            </p>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,589 @@
+
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Member Dashboard | WiseDom Library{% endblock %}
+
+{% block extra_css %}
+<style>
+    .member-dashboard {
+        color: #252A27;
+    }
+
+    .member-dashboard .dashboard-welcome {
+        background: linear-gradient(135deg, #173F35, #245B4B);
+        color: #FAF8F2;
+        border-radius: 18px;
+        padding: 28px 30px;
+        margin-bottom: 28px;
+    }
+
+    .member-dashboard .dashboard-welcome h2 {
+        font-size: 27px;
+        font-weight: 800;
+        margin-bottom: 8px;
+    }
+
+    .member-dashboard .dashboard-welcome p {
+        font-size: 16px;
+        margin-bottom: 0;
+        opacity: 0.9;
+    }
+
+    .member-dashboard .dashboard-section {
+        background: #FFFFFF;
+        border: 1px solid #E5E7E1;
+        border-radius: 16px;
+        padding: 24px;
+        margin-bottom: 26px;
+        box-shadow: 0 3px 12px rgba(23, 63, 53, 0.05);
+    }
+
+    .member-dashboard .section-title {
+        color: #173F35;
+        font-size: 22px;
+        font-weight: 800;
+        margin-bottom: 20px;
+    }
+
+    /* Library Overview */
+    .member-dashboard .overview-chart-container {
+        position: relative;
+        width: 100%;
+        height: 320px;
+    }
+
+    /* Recent Borrowings */
+    .member-dashboard .table-responsive {
+        width: 100%;
+        overflow-x: auto;
+    }
+
+    .member-dashboard .recent-borrowings-table {
+        width: 100%;
+        min-width: 950px;
+        border-collapse: separate;
+        border-spacing: 0 8px;
+    }
+
+    .member-dashboard .recent-borrowings-table thead th {
+        background: #E8F0EA;
+        color: #173F35;
+        font-size: 15px;
+        font-weight: 800;
+        padding: 16px 14px;
+        white-space: nowrap;
+        border: none;
+    }
+
+    .member-dashboard .recent-borrowings-table thead th:first-child {
+        border-radius: 9px 0 0 9px;
+    }
+
+    .member-dashboard .recent-borrowings-table thead th:last-child {
+        border-radius: 0 9px 9px 0;
+    }
+
+    .member-dashboard .recent-borrowings-table tbody td {
+        background: #FAF8F2;
+        color: #252A27;
+        font-size: 15px;
+        font-weight: 600;
+        padding: 17px 14px;
+        vertical-align: middle;
+        border-top: 1px solid #EEECE5;
+        border-bottom: 1px solid #EEECE5;
+        white-space: nowrap;
+    }
+
+    .member-dashboard .recent-borrowings-table tbody td:first-child {
+        border-left: 1px solid #EEECE5;
+        border-radius: 9px 0 0 9px;
+    }
+
+    .member-dashboard .recent-borrowings-table tbody td:last-child {
+        border-right: 1px solid #EEECE5;
+        border-radius: 0 9px 9px 0;
+    }
+
+    .member-dashboard .recent-borrowings-table tbody tr:hover td {
+        background: #F0F3EC;
+    }
+
+    .member-dashboard .status-badge {
+        display: inline-block;
+        padding: 6px 12px;
+        border-radius: 20px;
+        font-size: 13px;
+        font-weight: 800;
+        text-transform: capitalize;
+    }
+
+    .member-dashboard .status-active {
+        background: #E8F0EA;
+        color: #173F35;
+    }
+
+    .member-dashboard .status-returned {
+        background: #E7F5EA;
+        color: #15803D;
+    }
+
+    .member-dashboard .status-overdue {
+        background: #FEECEC;
+        color: #DC2626;
+    }
+
+    .member-dashboard .empty-table-message {
+        text-align: center;
+        padding: 30px !important;
+        color: #68736D !important;
+    }
+
+    /* Borrowing Overview */
+    .member-dashboard .borrowing-chart-card {
+        background: #FAF8F2;
+        border: 1px solid #E5E7E1;
+        border-radius: 14px;
+        padding: 20px;
+        height: 100%;
+    }
+
+    .member-dashboard .borrowing-chart-card h5 {
+        color: #173F35;
+        font-size: 17px;
+        font-weight: 800;
+        margin-bottom: 18px;
+    }
+
+    .member-dashboard .borrowing-chart-container {
+        position: relative;
+        height: 250px;
+    }
+
+    /* Library Services */
+    .member-dashboard .library-services-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 22px;
+        margin-top: 20px;
+    }
+
+    .member-dashboard .library-service-card {
+        min-height: 190px;
+        padding: 30px 22px;
+        background: #F4F0E7;
+        border: 1px solid #E5DCCB;
+        border-radius: 18px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        text-decoration: none;
+        color: #173F35;
+        transition: all 0.25s ease;
+    }
+
+    .member-dashboard .library-service-card:hover {
+        background: #E8F0EA;
+        border-color: #173F35;
+        transform: translateY(-5px);
+        box-shadow: 0 8px 20px rgba(23, 63, 53, 0.12);
+        color: #173F35;
+    }
+
+    .member-dashboard .library-service-card i {
+        font-size: 42px;
+        margin-bottom: 16px;
+        color: #173F35;
+    }
+
+    .member-dashboard .library-service-card span {
+        font-size: 21px;
+        font-weight: 800;
+        margin-bottom: 8px;
+    }
+
+    .member-dashboard .library-service-card small {
+        font-size: 15px;
+        font-weight: 600;
+        color: #68736D;
+    }
+
+    @media (max-width: 768px) {
+        .member-dashboard .dashboard-section {
+            padding: 18px;
+        }
+
+        .member-dashboard .dashboard-welcome {
+            padding: 23px 20px;
+        }
+
+        .member-dashboard .dashboard-welcome h2 {
+            font-size: 23px;
+        }
+
+        .member-dashboard .library-services-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 14px;
+        }
+
+        .member-dashboard .library-service-card {
+            min-height: 165px;
+            padding: 22px 12px;
+        }
+
+        .member-dashboard .library-service-card i {
+            font-size: 36px;
+        }
+
+        .member-dashboard .library-service-card span {
+            font-size: 18px;
+        }
+
+        .member-dashboard .library-service-card small {
+            font-size: 13px;
+        }
+
+        .member-dashboard .overview-chart-container {
+            height: 280px;
+        }
+    }
+
+    @media (max-width: 480px) {
+        .member-dashboard .library-services-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .member-dashboard .section-title {
+            font-size: 19px;
+        }
+    }
+</style>
+{% endblock %}
+
+
+{% block content %}
+<div class="member-dashboard">
+
+    <!-- Welcome Section -->
+    <div class="dashboard-welcome">
+        <h2>Welcome back, {{ request.user.username }}!</h2>
+        <p>Here is an overview of your library activities.</p>
+    </div>
+
+
+    <!-- 1. Library Overview -->
+    <section class="dashboard-section">
+        <h4 class="section-title">
+            <i class="bi bi-bar-chart-fill me-2"></i>
+            Library Overview
+        </h4>
+
+        <div class="overview-chart-container">
+            <canvas id="libraryOverviewChart"></canvas>
+        </div>
+    </section>
+
+
+    <!-- 2. My Recent Borrowings -->
+    <section class="dashboard-section">
+        <h4 class="section-title">
+            <i class="bi bi-journal-bookmark-fill me-2"></i>
+            My Recent Borrowings
+        </h4>
+
+        <div class="table-responsive">
+            <table class="recent-borrowings-table">
+                <thead>
+                    <tr>
+                        <th>Category</th>
+                        <th>Book Title</th>
+                        <th>Book ID</th>
+                        <th>Issue Date</th>
+                        <th>Expected Return</th>
+                        <th>Actual Return</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for loan in recent_loans %}
+                    <tr>
+                        <td>
+                            {{ loan.book.category.category_name|default:"N/A" }}
+                        </td>
+
+                        <td>{{ loan.book.title }}</td>
+
+                        <td>{{ loan.book.book_id }}</td>
+
+                        <td>
+                            {{ loan.issue_date|date:"d M Y" }}
+                        </td>
+
+                        <td>
+                            {{ loan.expected_return_date|date:"d M Y" }}
+                        </td>
+
+                        <td>
+                            {% if loan.actual_return_date %}
+                                {{ loan.actual_return_date|date:"d M Y" }}
+                            {% else %}
+                                —
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            {% with status=loan.status|lower %}
+                                {% if status == "overdue" %}
+                                    <span class="status-badge status-overdue">
+                                        {{ loan.status }}
+                                    </span>
+                                {% elif status == "returned" %}
+                                    <span class="status-badge status-returned">
+                                        {{ loan.status }}
+                                    </span>
+                                {% else %}
+                                    <span class="status-badge status-active">
+                                        {{ loan.status }}
+                                    </span>
+                                {% endif %}
+                            {% endwith %}
+                        </td>
+                    </tr>
+
+                    {% empty %}
+                    <tr>
+                        <td colspan="7" class="empty-table-message">
+                            <i class="bi bi-journal-x me-2"></i>
+                            You have no borrowing records yet.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+
+    <!-- 3. Borrowing Overview -->
+    <section class="dashboard-section">
+        <h4 class="section-title">
+            <i class="bi bi-pie-chart-fill me-2"></i>
+            Borrowing Overview
+        </h4>
+
+        <div class="row g-4">
+
+            <!-- Overdue Books Chart -->
+            <div class="col-md-6">
+                <div class="borrowing-chart-card">
+                    <h5>
+                        <i class="bi bi-clock-history me-2"></i>
+                        Overdue Books
+                    </h5>
+
+                    <div class="borrowing-chart-container">
+                        <canvas id="overdueBooksChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Unpaid Fines Chart -->
+            <div class="col-md-6">
+                <div class="borrowing-chart-card">
+                    <h5>
+                        <i class="bi bi-cash-coin me-2"></i>
+                        Unpaid Fines
+                    </h5>
+
+                    <div class="borrowing-chart-container">
+                        <canvas id="unpaidFinesChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+
+    <!-- 4. Your Library Services -->
+    <section class="dashboard-section">
+        <h4 class="section-title">
+            <i class="bi bi-grid-fill me-2"></i>
+            Your Library Services
+        </h4>
+
+        <div class="library-services-grid">
+
+            <a href="{% url 'book_list' %}" class="library-service-card">
+                <i class="bi bi-book-half"></i>
+                <span>Browse Books</span>
+                <small>Explore the library collection</small>
+            </a>
+
+            <a href="{% url 'member_history' %}" class="library-service-card">
+                <i class="bi bi-journal-bookmark"></i>
+                <span>My Borrowings</span>
+                <small>View your borrowing history</small>
+            </a>
+
+            <a href="{% url 'member_fines' %}" class="library-service-card">
+                <i class="bi bi-cash-coin"></i>
+                <span>My Fines</span>
+                <small>Check your unpaid fines</small>
+            </a>
+
+        </div>
+    </section>
+
+</div>
+{% endblock %}
+
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    // Library Overview Chart
+    const overviewCanvas = document.getElementById("libraryOverviewChart");
+
+    if (overviewCanvas) {
+        new Chart(overviewCanvas, {
+            type: "bar",
+            data: {
+                labels: [
+                    "Total Books",
+                    "Available Books",
+                    "Active Loans",
+                    "Available Categories"
+                ],
+                datasets: [{
+                    label: "Library Statistics",
+                    data: [
+                        Number("{{ total_books|default:0 }}"),
+                        Number("{{ available_books|default:0 }}"),
+                        Number("{{ my_active_loans|default:0 }}"),
+                        Number("{{ total_available_categories|default:0 }}")
+                    ],
+                    backgroundColor: [
+                        "#173F35",
+                        "#6B9B7A",
+                        "#D5B98C",
+                        "#8B9BCB"
+                    ],
+                    borderRadius: 8,
+                    maxBarThickness: 75
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            precision: 0
+                        }
+                    }
+                }
+            }
+        });
+    }
+
+
+    // Overdue Books Chart
+    const overdueCanvas = document.getElementById("overdueBooksChart");
+
+    if (overdueCanvas) {
+        const overdueCount = Number("{{ my_overdue_loans|default:0 }}");
+
+        new Chart(overdueCanvas, {
+            type: "doughnut",
+            data: {
+                labels: overdueCount > 0
+                    ? ["Overdue Books"]
+                    : ["No Overdue Books"],
+                datasets: [{
+                    data: [overdueCount > 0 ? overdueCount : 1],
+                    backgroundColor: overdueCount > 0
+                        ? ["#DC6262"]
+                        : ["#6B9B7A"],
+                    borderWidth: 0
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                cutout: "68%",
+                plugins: {
+                    legend: {
+                        position: "bottom"
+                    }
+                }
+            }
+        });
+    }
+
+
+    // Unpaid Fines Chart
+    const finesCanvas = document.getElementById("unpaidFinesChart");
+
+    if (finesCanvas) {
+        const unpaidFineAmount = Number(
+            "{{ my_unpaid_fine_amount|default:0 }}"
+        );
+
+        new Chart(finesCanvas, {
+            type: "doughnut",
+            data: {
+                labels: unpaidFineAmount > 0
+                    ? ["Unpaid Fine Amount"]
+                    : ["No Unpaid Fines"],
+                datasets: [{
+                    data: [
+                        unpaidFineAmount > 0 ? unpaidFineAmount : 1
+                    ],
+                    backgroundColor: unpaidFineAmount > 0
+                        ? ["#D5B98C"]
+                        : ["#6B9B7A"],
+                    borderWidth: 0
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                cutout: "68%",
+                plugins: {
+                    legend: {
+                        position: "bottom"
+                    },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                if (unpaidFineAmount <= 0) {
+                                    return "No unpaid fines";
+                                }
+
+                                return "৳" +
+                                    Number(context.raw).toFixed(2);
+                            }
+                        }
+                    }
+                }
+            }
+        });
+    }
+
+});
+</script>
+{% endblock %}

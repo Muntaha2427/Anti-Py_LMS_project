@@ -1,0 +1,143 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Dashboard | WiseDom Library{% endblock %}
+
+{% block extra_css %}
+<style>
+    .dashboard-redirect-page {
+        width: 100%;
+        min-height: 65vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 35px 15px;
+    }
+
+    .dashboard-redirect-card {
+        width: 100%;
+        max-width: 650px;
+        min-height: 340px;
+        padding: 45px 35px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        background: #FFFFFF;
+        border: 1px solid #E5E7E1;
+        border-radius: 18px;
+        box-shadow: 0 10px 35px rgba(23, 63, 53, 0.08);
+    }
+
+    .dashboard-redirect-icon {
+        width: 76px;
+        height: 76px;
+        display: grid;
+        place-items: center;
+        margin-bottom: 23px;
+        border-radius: 20px;
+        background: #E8F0EA;
+        color: #173F35;
+        font-size: 2.3rem;
+    }
+
+    .dashboard-redirect-title {
+        color: #173F35;
+        font-size: clamp(1.4rem, 3vw, 1.85rem);
+        font-weight: 800;
+        line-height: 1.35;
+        margin-bottom: 12px;
+    }
+
+    .dashboard-redirect-description {
+        max-width: 430px;
+        color: #68736D;
+        font-size: 0.94rem;
+        line-height: 1.7;
+        margin-bottom: 25px;
+    }
+
+    .dashboard-redirect-btn {
+        min-height: 46px;
+        min-width: 190px;
+        display: inline-flex;
+        justify-content: center;
+        align-items: center;
+        gap: 9px;
+        padding: 11px 22px;
+        border-radius: 9px;
+        background: #173F35;
+        border: 1px solid #173F35;
+        color: #FFFFFF;
+        font-weight: 650;
+        transition: all 0.2s ease;
+    }
+
+    .dashboard-redirect-btn:hover {
+        background: #245B4B;
+        border-color: #245B4B;
+        color: #FFFFFF;
+        transform: translateY(-2px);
+    }
+
+    @media (max-width: 575.98px) {
+        .dashboard-redirect-page {
+            min-height: 60vh;
+            padding: 20px 5px;
+        }
+
+        .dashboard-redirect-card {
+            min-height: 310px;
+            padding: 32px 20px;
+            border-radius: 14px;
+        }
+
+        .dashboard-redirect-icon {
+            width: 66px;
+            height: 66px;
+            font-size: 2rem;
+            border-radius: 17px;
+        }
+
+        .dashboard-redirect-description {
+            font-size: 0.88rem;
+        }
+
+        .dashboard-redirect-btn {
+            width: 100%;
+            max-width: 260px;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<div class="dashboard-redirect-page">
+
+    <div class="dashboard-redirect-card">
+
+        <div class="dashboard-redirect-icon">
+            <i class="bi bi-speedometer2"></i>
+        </div>
+
+        <h1 class="dashboard-redirect-title">
+            Welcome to WiseDom Library
+        </h1>
+
+        <p class="dashboard-redirect-description">
+            You are being directed to your role-specific dashboard.
+            Access your library activities and account information from there.
+        </p>
+
+        <a href="{% url 'dashboard' %}" class="dashboard-redirect-btn">
+            <i class="bi bi-grid"></i>
+            Go to My Dashboard
+        </a>
+
+    </div>
+
+</div>
+
+{% endblock %}

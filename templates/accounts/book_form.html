@@ -1,0 +1,298 @@
+
+{% extends 'base.html' %}
+
+{% block title %}{{ page_title }} | WiseDom Library{% endblock %}
+
+{% block extra_css %}
+<style>
+    .book-form-page {
+        max-width: 920px;
+        margin: 0 auto;
+    }
+
+    .book-form-back {
+        color: #173F35;
+        text-decoration: none;
+        font-weight: 600;
+        font-size: 0.9rem;
+    }
+
+    .book-form-back:hover {
+        color: #245B4B;
+        text-decoration: underline;
+    }
+
+    .book-form-heading {
+        color: #173F35;
+        font-weight: 750;
+        letter-spacing: -0.5px;
+    }
+
+    .book-form-subtitle {
+        color: #68736D;
+        font-size: 0.95rem;
+    }
+
+    .book-form-card {
+        background: #FFFFFF;
+        border: 1px solid #E5E7E1;
+        border-radius: 16px;
+        overflow: hidden;
+        box-shadow: 0 8px 28px rgba(23, 63, 53, 0.07);
+    }
+
+    .book-form-card-header {
+        background: #F4F0E7;
+        border-bottom: 1px solid #E5E7E1;
+        padding: 20px 26px;
+    }
+
+    .book-form-card-header h2 {
+        color: #173F35;
+        font-size: 1.1rem;
+        font-weight: 700;
+    }
+
+    .book-form-card-body {
+        padding: 28px;
+    }
+
+    .book-form-card .form-label {
+        color: #252A27;
+        font-size: 0.9rem;
+        font-weight: 650;
+        margin-bottom: 8px;
+    }
+
+    .book-form-card .form-control,
+    .book-form-card .form-select {
+        min-height: 46px;
+        border: 1px solid #DDE3DC;
+        border-radius: 9px;
+        background-color: #FAF8F2;
+        color: #252A27;
+        font-size: 0.93rem;
+        padding: 10px 13px;
+        box-shadow: none;
+        transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .book-form-card .form-control:focus,
+    .book-form-card .form-select:focus {
+        border-color: #245B4B;
+        background-color: #FFFFFF;
+        box-shadow: 0 0 0 3px rgba(36, 91, 75, 0.12);
+    }
+
+    .book-form-card .form-control::placeholder {
+        color: #9AA39D;
+    }
+
+    .book-form-card .form-text {
+        color: #68736D;
+        font-size: 0.8rem;
+        margin-top: 7px;
+    }
+
+    .book-form-actions {
+        border-top: 1px solid #E5E7E1;
+        margin-top: 28px;
+        padding-top: 22px;
+    }
+
+    .btn-wisdom-primary {
+        background: #173F35;
+        border: 1px solid #173F35;
+        color: #FFFFFF;
+        font-weight: 650;
+        border-radius: 9px;
+        padding: 10px 23px;
+        transition: background 0.2s, transform 0.2s;
+    }
+
+    .btn-wisdom-primary:hover {
+        background: #245B4B;
+        border-color: #245B4B;
+        color: #FFFFFF;
+        transform: translateY(-1px);
+    }
+
+    .btn-wisdom-outline {
+        background: #FFFFFF;
+        border: 1px solid #D5DDD6;
+        color: #3E4942;
+        font-weight: 600;
+        border-radius: 9px;
+        padding: 10px 23px;
+    }
+
+    .btn-wisdom-outline:hover {
+        background: #F4F0E7;
+        border-color: #B8C8BC;
+        color: #173F35;
+    }
+
+    @media (max-width: 576px) {
+        .book-form-card-header {
+            padding: 17px 19px;
+        }
+
+        .book-form-card-body {
+            padding: 20px 17px;
+        }
+
+        .book-form-actions .btn {
+            width: 100%;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<div class="book-form-page">
+
+    <div class="mb-4">
+        <a href="{% url 'book_list' %}" class="book-form-back">
+            &larr; Back to Book Catalogue
+        </a>
+
+        <h1 class="book-form-heading h2 mt-3 mb-1">
+            {{ page_title|default:"Book Information" }}
+        </h1>
+
+        <p class="book-form-subtitle mb-0">
+            Enter the book details below.
+        </p>
+    </div>
+
+    <div class="book-form-card">
+
+        <div class="book-form-card-header">
+            <h2 class="mb-0">Book Information</h2>
+        </div>
+
+        <div class="book-form-card-body">
+
+            <form method="post"
+                {% if book %}
+                    action="{% url 'edit_book' book.book_id %}"
+                {% else %}
+                    action="{% url 'add_book' %}"
+                {% endif %}>
+
+                {% csrf_token %}
+
+                <div class="row g-4">
+
+                    <div class="col-12">
+                        <label for="title" class="form-label">
+                            Book Title <span class="text-danger">*</span>
+                        </label>
+
+                        <input
+                            type="text"
+                            id="title"
+                            name="title"
+                            class="form-control"
+                            placeholder="Enter the book title"
+                            value="{{ book.title|default:'' }}"
+                            maxlength="255"
+                            required
+                        >
+                    </div>
+
+                    <div class="col-12 col-md-6">
+                        <label for="author" class="form-label">
+                            Author <span class="text-danger">*</span>
+                        </label>
+
+                        <input
+                            type="text"
+                            id="author"
+                            name="author"
+                            class="form-control"
+                            placeholder="Enter author name"
+                            value="{{ book.author|default:'' }}"
+                            maxlength="255"
+                            required
+                        >
+                    </div>
+
+                    <div class="col-12 col-md-6">
+                        <label for="isbn" class="form-label">
+                            ISBN
+                        </label>
+
+                        <input
+                            type="text"
+                            id="isbn"
+                            name="isbn"
+                            class="form-control"
+                            placeholder="Enter ISBN"
+                            value="{{ book.isbn|default:'' }}"
+                        >
+                    </div>
+
+                    <div class="col-12 col-md-6">
+                        <label for="category" class="form-label">
+                            Category
+                        </label>
+
+                        <select id="category" name="category" class="form-select">
+                            <option value="">Select a category</option>
+
+                            {% for category in categories %}
+                            <option
+                                value="{{ category.category_id }}"
+                                {% if book.category_id == category.category_id %}selected{% endif %}
+                            >
+                                {{ category.category_name }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="col-12 col-md-6">
+                        <label for="copies_available" class="form-label">
+                            Available Copies <span class="text-danger">*</span>
+                        </label>
+
+                        <input
+                            type="number"
+                            id="copies_available"
+                            name="copies_available"
+                            class="form-control"
+                            min="0"
+                            step="1"
+                            value="{{ book.copies_available|default:0 }}"
+                            required
+                        >
+
+                        <div class="form-text">
+                            Enter zero if no copies are currently available.
+                        </div>
+                    </div>
+
+                </div>
+
+                <div class="book-form-actions d-flex flex-column flex-sm-row justify-content-end gap-2">
+
+                    <a href="{% url 'book_list' %}" class="btn btn-wisdom-outline">
+                        Cancel
+                    </a>
+
+                    <button type="submit" class="btn btn-wisdom-primary">
+                        {% if book %}Save Changes{% else %}Add Book{% endif %}
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+    </div>
+
+</div>
+
+{% endblock %}

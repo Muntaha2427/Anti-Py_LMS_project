@@ -1,0 +1,187 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Login | WiseDom Library{% endblock %}
+
+{% block extra_css %}
+<style>
+    .login-page {
+        min-height: calc(100vh - 150px);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 45px 16px;
+        background: #F4F0E7;
+    }
+
+    .login-card {
+        width: 100%;
+        max-width: 420px;
+        background: #FFFFFF;
+        border: 1px solid #E5E7E1;
+        border-radius: 16px;
+        padding: 36px 34px;
+        box-shadow: 0 12px 35px rgba(23, 63, 53, .09);
+    }
+
+    .login-brand {
+        width: 58px;
+        height: 58px;
+        margin: 0 auto 22px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 15px;
+        background: #173F35;
+        color: #FFFFFF;
+        font-size: 25px;
+        font-weight: 800;
+        letter-spacing: -1px;
+    }
+
+    .login-title {
+        color: #173F35;
+        font-size: 1.7rem;
+        font-weight: 750;
+    }
+
+    .login-subtitle {
+        color: #68736D;
+        font-size: .92rem;
+    }
+
+    .login-card .form-label {
+        color: #252A27;
+        font-size: .9rem;
+        font-weight: 600;
+        margin-bottom: 7px;
+    }
+
+    .login-card .form-control {
+        min-height: 47px;
+        padding: 11px 13px;
+        border: 1px solid #D9DED8;
+        border-radius: 9px;
+        background: #FAF8F2;
+        color: #252A27;
+        font-size: .92rem;
+    }
+
+    .login-card .form-control:focus {
+        border-color: #173F35;
+        background: #FFFFFF;
+        box-shadow: 0 0 0 .2rem rgba(23, 63, 53, .12);
+    }
+
+    .login-submit {
+        min-height: 48px;
+        border: none;
+        border-radius: 9px;
+        background: #173F35;
+        color: #FFFFFF;
+        font-weight: 650;
+        transition: background .2s ease;
+    }
+
+    .login-submit:hover {
+        background: #102F28;
+        color: #FFFFFF;
+    }
+
+    .login-link {
+        color: #173F35;
+        font-weight: 650;
+        text-decoration: none;
+    }
+
+    .login-link:hover {
+        color: #245B4B;
+        text-decoration: underline;
+    }
+
+    .login-home-link {
+        color: #68736D;
+        font-size: .88rem;
+        text-decoration: none;
+    }
+
+    .login-home-link:hover {
+        color: #173F35;
+    }
+
+    @media (max-width: 480px) {
+        .login-page {
+            padding: 28px 14px;
+        }
+
+        .login-card {
+            padding: 29px 22px;
+            border-radius: 13px;
+        }
+
+        .login-title {
+            font-size: 1.5rem;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="login-page">
+
+    <div class="login-card">
+
+        <div class="login-brand">W</div>
+
+        <div class="text-center mb-4">
+            <h1 class="login-title mb-2">Welcome Back</h1>
+            <p class="login-subtitle mb-0">
+                Sign in to continue to your WiseDom Library account.
+            </p>
+        </div>
+
+        <form method="post" action="{% url 'login' %}">
+            {% csrf_token %}
+
+            <div class="mb-3">
+                <label for="username" class="form-label">Username</label>
+                <input
+                    type="text"
+                    class="form-control"
+                    id="username"
+                    name="username"
+                    placeholder="Enter your username"
+                    autocomplete="username"
+                    required
+                    autofocus
+                >
+            </div>
+
+            <div class="mb-4">
+                <label for="password" class="form-label">Password</label>
+                <input
+                    type="password"
+                    class="form-control"
+                    id="password"
+                    name="password"
+                    placeholder="Enter your password"
+                    autocomplete="current-password"
+                    required
+                >
+            </div>
+
+            <button type="submit" class="btn login-submit w-100">
+                Sign In
+            </button>
+        </form>
+
+        <div class="text-center mt-4">
+            <span class="text-secondary small">Don't have an account?</span>
+            <a href="{% url 'register' %}" class="login-link small ms-1">
+                Create an account
+            </a>
+        </div>
+
+    </div>
+</div>
+{% endblock %}

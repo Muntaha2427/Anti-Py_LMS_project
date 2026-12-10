@@ -1,0 +1,321 @@
+
+{% extends 'base.html' %}
+
+{% block title %}User Details | WiseDom Library{% endblock %}
+
+{% block extra_css %}
+<style>
+    .user-detail-page {
+        max-width: 1100px;
+        margin: 0 auto;
+        padding: 28px 16px 40px;
+    }
+
+    .detail-back-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        color: #173F35;
+        font-weight: 600;
+        text-decoration: none;
+        margin-bottom: 20px;
+        transition: color .2s ease;
+    }
+
+    .detail-back-link:hover {
+        color: #245B4B;
+    }
+
+    .detail-heading {
+        color: #173F35;
+        font-size: 27px;
+        font-weight: 750;
+        margin-bottom: 6px;
+    }
+
+    .detail-subtitle {
+        color: #68736D;
+        margin-bottom: 24px;
+    }
+
+    .user-detail-card {
+        background: #FFFFFF;
+        border: 1px solid #E5E7E1;
+        border-radius: 16px;
+        box-shadow: 0 5px 20px rgba(23, 63, 53, .07);
+        overflow: hidden;
+    }
+
+    .user-detail-card-body {
+        padding: 30px;
+    }
+
+    .user-avatar {
+        width: 68px;
+        height: 68px;
+        flex: 0 0 68px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 18px;
+        background: #E8F0EA;
+        color: #173F35;
+        font-size: 29px;
+    }
+
+    .user-name {
+        color: #252A27;
+        font-size: 21px;
+        font-weight: 750;
+        margin-bottom: 4px;
+        overflow-wrap: anywhere;
+    }
+
+    .user-username {
+        color: #68736D;
+        font-size: 14px;
+    }
+
+    .user-badges {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 7px;
+    }
+
+    .role-badge,
+    .status-badge {
+        display: inline-flex;
+        align-items: center;
+        padding: 7px 12px;
+        border-radius: 30px;
+        font-size: 12px;
+        font-weight: 700;
+    }
+
+    .role-badge {
+        background: #E8F0EA;
+        color: #173F35;
+    }
+
+    .status-active {
+        background: #E7F5EB;
+        color: #16713B;
+    }
+
+    .status-inactive {
+        background: #F0F1EF;
+        color: #68736D;
+    }
+
+    .detail-divider {
+        border: 0;
+        border-top: 1px solid #E5E7E1;
+        margin: 25px 0;
+        opacity: 1;
+    }
+
+    .detail-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 22px 28px;
+    }
+
+    .detail-item {
+        min-width: 0;
+        padding: 14px 16px;
+        background: #FAF8F2;
+        border: 1px solid #EEECE4;
+        border-radius: 10px;
+    }
+
+    .detail-label {
+        display: block;
+        color: #68736D;
+        font-size: 12px;
+        font-weight: 600;
+        margin-bottom: 7px;
+    }
+
+    .detail-value {
+        display: block;
+        color: #252A27;
+        font-size: 14px;
+        font-weight: 650;
+        overflow-wrap: anywhere;
+    }
+
+    .security-notice {
+        display: flex;
+        align-items: flex-start;
+        gap: 11px;
+        padding: 15px 17px;
+        margin-top: 25px;
+        background: #E8F0EA;
+        border: 1px solid #D5E4D9;
+        border-radius: 10px;
+        color: #173F35;
+        font-size: 13px;
+        line-height: 1.6;
+    }
+
+    .security-notice i {
+        font-size: 18px;
+        flex-shrink: 0;
+    }
+
+    @media (max-width: 767px) {
+        .user-detail-page {
+            padding: 20px 12px 30px;
+        }
+
+        .detail-heading {
+            font-size: 23px;
+        }
+
+        .user-detail-card-body {
+            padding: 20px 16px;
+        }
+
+        .user-avatar {
+            width: 58px;
+            height: 58px;
+            flex-basis: 58px;
+            font-size: 25px;
+        }
+
+        .user-name {
+            font-size: 18px;
+        }
+
+        .detail-grid {
+            grid-template-columns: 1fr;
+            gap: 12px;
+        }
+
+        .detail-item {
+            padding: 13px 14px;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="user-detail-page">
+
+    <a href="{% url 'user_list' %}" class="detail-back-link">
+        <i class="bi bi-arrow-left"></i>
+        Back to User Management
+    </a>
+
+    <div class="mb-4">
+        <h2 class="detail-heading">User Account Details</h2>
+        <p class="detail-subtitle">
+            Account information and access status.
+        </p>
+    </div>
+
+    <div class="user-detail-card">
+        <div class="user-detail-card-body">
+
+            <div class="d-flex flex-wrap align-items-center gap-3">
+                <div class="user-avatar">
+                    <i class="bi bi-person-badge"></i>
+                </div>
+
+                <div class="flex-grow-1">
+                    <h4 class="user-name">
+                        {{ selected_user.first_name }} {{ selected_user.last_name }}
+                    </h4>
+                    <span class="user-username">
+                        @{{ selected_user.username }}
+                    </span>
+                </div>
+
+                <div class="user-badges">
+                    <span class="role-badge">
+                        {{ selected_user.role }}
+                    </span>
+
+                    {% if selected_user.account_status == 'Active' %}
+                        <span class="status-badge status-active">
+                            <i class="bi bi-check-circle me-1"></i> Active
+                        </span>
+                    {% else %}
+                        <span class="status-badge status-inactive">
+                            <i class="bi bi-pause-circle me-1"></i> Inactive
+                        </span>
+                    {% endif %}
+                </div>
+            </div>
+
+            <hr class="detail-divider">
+
+            <div class="detail-grid">
+
+                <div class="detail-item">
+                    <span class="detail-label">User ID</span>
+                    <strong class="detail-value">{{ selected_user.id }}</strong>
+                </div>
+
+                <div class="detail-item">
+                    <span class="detail-label">Username</span>
+                    <strong class="detail-value">{{ selected_user.username }}</strong>
+                </div>
+
+                <div class="detail-item">
+                    <span class="detail-label">First Name</span>
+                    <strong class="detail-value">{{ selected_user.first_name|default:"—" }}</strong>
+                </div>
+
+                <div class="detail-item">
+                    <span class="detail-label">Last Name</span>
+                    <strong class="detail-value">{{ selected_user.last_name|default:"—" }}</strong>
+                </div>
+
+                <div class="detail-item">
+                    <span class="detail-label">Email</span>
+                    <strong class="detail-value">{{ selected_user.email|default:"—" }}</strong>
+                </div>
+
+                <div class="detail-item">
+                    <span class="detail-label">Address</span>
+                    <strong class="detail-value">{{ selected_user.address|default:"Not provided" }}</strong>
+                </div>
+
+                <div class="detail-item">
+                    <span class="detail-label">Date Joined</span>
+                    <strong class="detail-value">{{ selected_user.date_joined|date:"d M Y, h:i A"|default:"—" }}</strong>
+                </div>
+
+                <div class="detail-item">
+                    <span class="detail-label">Last Login</span>
+                    <strong class="detail-value">{{ selected_user.last_login|date:"d M Y, h:i A"|default:"Never" }}</strong>
+                </div>
+
+                <div class="detail-item">
+                    <span class="detail-label">Staff Privilege</span>
+                    <strong class="detail-value">
+                        {% if selected_user.is_staff %}Yes{% else %}No{% endif %}
+                    </strong>
+                </div>
+
+                <div class="detail-item">
+                    <span class="detail-label">Superuser Privilege</span>
+                    <strong class="detail-value">
+                        {% if selected_user.is_superuser %}Yes{% else %}No{% endif %}
+                    </strong>
+                </div>
+
+            </div>
+
+            <div class="security-notice">
+                <i class="bi bi-shield-lock"></i>
+                <span>
+                    Password information is intentionally not displayed for security reasons.
+                </span>
+            </div>
+
+        </div>
+    </div>
+</div>
+{% endblock %}

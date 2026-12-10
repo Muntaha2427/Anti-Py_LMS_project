@@ -1,0 +1,376 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Librarian Dashboard | WiseDom Library{% endblock %}
+
+{% block extra_css %}
+<style>
+    .librarian-dashboard .stat-card {
+        background: #FFFFFF;
+        border: 1px solid #E5E7E1;
+        border-radius: 14px;
+        padding: 20px;
+        height: 100%;
+        transition: transform .2s ease, box-shadow .2s ease;
+    }
+
+    .librarian-dashboard .stat-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 8px 22px rgba(23, 63, 53, .08);
+    }
+
+    .librarian-dashboard .stat-label {
+        color: #68736D;
+        font-size: .9rem;
+        font-weight: 600;
+        margin-bottom: 8px;
+    }
+
+    .librarian-dashboard .stat-number {
+        color: #173F35;
+        font-size: 2rem;
+        font-weight: 750;
+        line-height: 1.2;
+        margin-bottom: 8px;
+    }
+
+    .librarian-dashboard .app-card {
+        background: #FFFFFF;
+        border: 1px solid #E5E7E1;
+        border-radius: 15px;
+        overflow: hidden;
+    }
+
+    .librarian-dashboard .app-card-header {
+        padding: 20px 22px;
+        background: #FAF8F2;
+        border-bottom: 1px solid #E5E7E1;
+    }
+
+    .librarian-dashboard .app-card-body {
+        padding: 22px;
+    }
+
+    .librarian-dashboard .section-title {
+        color: #173F35;
+        font-size: 1.1rem;
+        font-weight: 700;
+    }
+
+    .librarian-dashboard .page-subtitle {
+        color: #68736D;
+    }
+
+    .librarian-dashboard .staff-badge {
+        background: #E8F0EA;
+        color: #173F35;
+        border: 1px solid #D5E3D8;
+        font-weight: 600;
+    }
+
+    .librarian-dashboard .quick-action {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        gap: 5px;
+        min-height: 112px;
+        border-radius: 12px;
+        font-weight: 600;
+        text-decoration: none;
+        transition: all .2s ease;
+    }
+
+    .librarian-dashboard .quick-action-primary {
+        background: #173F35;
+        border: 1px solid #173F35;
+        color: #FFFFFF;
+    }
+
+    .librarian-dashboard .quick-action-primary:hover {
+        background: #102F28;
+        border-color: #102F28;
+        color: #FFFFFF;
+    }
+
+    .librarian-dashboard .quick-action-outline {
+        background: #FFFFFF;
+        border: 1px solid #D5DED7;
+        color: #173F35;
+    }
+
+    .librarian-dashboard .quick-action-outline:hover {
+        background: #E8F0EA;
+        border-color: #173F35;
+        color: #102F28;
+    }
+
+    .librarian-dashboard .quick-action-icon {
+        font-size: 1.8rem;
+        line-height: 1.2;
+    }
+
+    .librarian-dashboard .table thead th {
+        background: #F4F0E7;
+        color: #173F35;
+        font-size: .82rem;
+        font-weight: 700;
+        white-space: nowrap;
+        padding: 14px 16px;
+        border-bottom: 1px solid #E5E7E1;
+    }
+
+    .librarian-dashboard .table tbody td {
+        color: #252A27;
+        padding: 14px 16px;
+        vertical-align: middle;
+        border-color: #E5E7E1;
+    }
+
+    .librarian-dashboard .table tbody tr:hover {
+        background: #FAF8F2;
+    }
+
+    .librarian-dashboard .btn-view-all {
+        color: #173F35;
+        border-color: #173F35;
+        font-weight: 600;
+    }
+
+    .librarian-dashboard .btn-view-all:hover {
+        background: #173F35;
+        color: #FFFFFF;
+    }
+
+    .librarian-dashboard .status-issued {
+        background: #E8F0EA;
+        color: #173F35;
+    }
+
+    .librarian-dashboard .status-returned {
+        background: #DCEFE3;
+        color: #21613D;
+    }
+
+    @media (max-width: 575.98px) {
+        .librarian-dashboard .stat-card {
+            padding: 15px;
+        }
+
+        .librarian-dashboard .stat-number {
+            font-size: 1.65rem;
+        }
+
+        .librarian-dashboard .app-card-header,
+        .librarian-dashboard .app-card-body {
+            padding: 16px;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<div class="librarian-dashboard">
+
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+        <div>
+            <h1 class="fw-bold mb-2" style="color: #173F35;">
+                Welcome, Librarian {{ profile.username }}!
+            </h1>
+            <p class="page-subtitle mb-0">
+                Manage daily library activities and member services.
+            </p>
+        </div>
+
+        <span class="badge rounded-pill staff-badge px-3 py-2">
+            Library Staff
+        </span>
+    </div>
+
+    <!-- Dashboard Statistics -->
+    <div class="row g-3 mb-4">
+
+        <div class="col-6 col-xl-3">
+            <div class="stat-card">
+                <div class="stat-label">Total Books</div>
+                <div class="stat-number">{{ total_books|default:0 }}</div>
+                <small class="text-secondary">Books in catalogue</small>
+            </div>
+        </div>
+
+        <div class="col-6 col-xl-3">
+            <div class="stat-card">
+                <div class="stat-label">Available Books</div>
+                <div class="stat-number">{{ available_books|default:0 }}</div>
+                <small class="text-secondary">Ready for borrowing</small>
+            </div>
+        </div>
+
+        <div class="col-6 col-xl-3">
+            <div class="stat-card">
+                <div class="stat-label">Total Members</div>
+                <div class="stat-number">{{ total_members|default:0 }}</div>
+                <small class="text-secondary">Registered members</small>
+            </div>
+        </div>
+
+        <div class="col-6 col-xl-3">
+            <div class="stat-card">
+                <div class="stat-label">Active Loans</div>
+                <div class="stat-number">{{ active_loans|default:0 }}</div>
+                <small class="text-secondary">Currently issued books</small>
+            </div>
+        </div>
+
+        <div class="col-6 col-xl-3">
+            <div class="stat-card">
+                <div class="stat-label">Overdue Loans</div>
+                <div class="stat-number text-danger">{{ overdue_loans|default:0 }}</div>
+                <small class="text-secondary">Require attention</small>
+            </div>
+        </div>
+
+        <div class="col-6 col-xl-3">
+            <div class="stat-card">
+                <div class="stat-label">Categories</div>
+                <div class="stat-number">{{ total_categories|default:0 }}</div>
+                <small class="text-secondary">Book categories</small>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Daily Operations -->
+    <div class="app-card mb-4">
+
+        <div class="app-card-header">
+            <h2 class="section-title mb-0">Daily Operations</h2>
+            <p class="small text-secondary mb-0 mt-1">
+                Quick access to library staff activities
+            </p>
+        </div>
+
+        <div class="app-card-body">
+            <div class="row g-3">
+
+                <div class="col-6 col-md-4 col-xl-2">
+                    <a href="{% url 'issue_book' %}"
+                       class="quick-action quick-action-primary">
+                        <div class="quick-action-icon">＋</div>
+                        <span class="small">Issue Book</span>
+                    </a>
+                </div>
+
+                <div class="col-6 col-md-4 col-xl-2">
+                    <a href="{% url 'borrowing_list' %}"
+                       class="quick-action quick-action-outline">
+                        <div class="quick-action-icon">↗</div>
+                        <span class="small">Borrowings</span>
+                    </a>
+                </div>
+
+                <div class="col-6 col-md-4 col-xl-2">
+                    <a href="{% url 'book_list' %}"
+                       class="quick-action quick-action-outline">
+                        <div class="quick-action-icon">▤</div>
+                        <span class="small">Books</span>
+                    </a>
+                </div>
+
+                <div class="col-6 col-md-4 col-xl-2">
+                    <a href="{% url 'member_list' %}"
+                       class="quick-action quick-action-outline">
+                        <div class="quick-action-icon">♙</div>
+                        <span class="small">Members</span>
+                    </a>
+                </div>
+
+                <div class="col-6 col-md-4 col-xl-2">
+                    <a href="{% url 'fine_list' %}"
+                       class="quick-action quick-action-outline">
+                        <div class="quick-action-icon">৳</div>
+                        <span class="small">Fines</span>
+                    </a>
+                </div>
+
+                <div class="col-6 col-md-4 col-xl-2">
+                    <a href="{% url 'librarian_reports' %}"
+                       class="quick-action quick-action-outline">
+                        <div class="quick-action-icon">▥</div>
+                        <span class="small">Reports</span>
+                    </a>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Borrowing Activity -->
+    <div class="app-card">
+
+        <div class="app-card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
+            <div>
+                <h2 class="section-title mb-0">Recent Borrowing Activity</h2>
+                <p class="small text-secondary mb-0 mt-1">
+                    Latest book issue records
+                </p>
+            </div>
+
+            <a href="{% url 'borrowing_list' %}"
+               class="btn btn-sm btn-view-all">
+                View All
+            </a>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+
+                <thead>
+                    <tr>
+                        <th>Book</th>
+                        <th>Member</th>
+                        <th>Issue Date</th>
+                        <th>Expected Return</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for loan in recent_borrowings %}
+                    <tr>
+                        <td class="fw-semibold">{{ loan.book.title }}</td>
+                        <td>{{ loan.member.username }}</td>
+                        <td class="text-nowrap">
+                            {{ loan.issue_date|date:"d M Y" }}
+                        </td>
+                        <td class="text-nowrap">
+                            {{ loan.expected_return_date|date:"d M Y" }}
+                        </td>
+                        <td>
+                            {% if loan.status == 'Issued' %}
+                                <span class="badge status-issued">Issued</span>
+                            {% elif loan.status == 'Returned' %}
+                                <span class="badge status-returned">Returned</span>
+                            {% else %}
+                                <span class="badge text-bg-secondary">{{ loan.status }}</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+
+                    {% empty %}
+                    <tr>
+                        <td colspan="5" class="text-center text-secondary py-4">
+                            No recent borrowing activity.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+
+            </table>
+        </div>
+    </div>
+
+</div>
+
+{% endblock %}

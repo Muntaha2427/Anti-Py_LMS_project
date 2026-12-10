@@ -1,0 +1,412 @@
+
+{% extends 'base.html' %}
+
+{% block title %}My Profile | WiseDom Library{% endblock %}
+
+{% block extra_css %}
+<style>
+    .profile-page {
+        width: 100%;
+        max-width: 1050px;
+        margin: 0 auto;
+    }
+
+    .profile-heading {
+        color: #173F35;
+        font-weight: 800;
+        letter-spacing: -0.4px;
+    }
+
+    .profile-subtitle {
+        color: #68736D;
+        font-size: 0.9rem;
+    }
+
+    .profile-card {
+        width: 100%;
+        background: #FFFFFF;
+        border: 1px solid #E5E7E1;
+        border-radius: 15px;
+        overflow: hidden;
+        box-shadow: 0 5px 22px rgba(23, 63, 53, 0.06);
+    }
+
+    .profile-card-header {
+        padding: 20px 26px;
+        background: #F4F0E7;
+        border-bottom: 1px solid #E5E7E1;
+    }
+
+    .profile-card-header h2 {
+        color: #173F35;
+        font-size: 1.05rem;
+        font-weight: 750;
+        margin: 0;
+    }
+
+    .profile-card-body {
+        padding: 28px;
+    }
+
+    .profile-user-info {
+        display: flex;
+        align-items: center;
+        gap: 17px;
+        padding: 19px;
+        margin-bottom: 28px;
+        background: #FAF8F2;
+        border: 1px solid #E5E7E1;
+        border-radius: 12px;
+    }
+
+    .profile-avatar-large {
+        flex-shrink: 0;
+        width: 66px;
+        height: 66px;
+        display: grid;
+        place-items: center;
+        background: #173F35;
+        color: #FFFFFF;
+        border-radius: 50%;
+        font-size: 1.7rem;
+    }
+
+    .profile-user-name {
+        color: #173F35;
+        font-size: 1.15rem;
+        font-weight: 750;
+        overflow-wrap: anywhere;
+    }
+
+    .profile-role-badge {
+        display: inline-block;
+        margin-top: 5px;
+        padding: 5px 11px;
+        background: #E8F0EA;
+        color: #173F35;
+        border: 1px solid #D6E3D8;
+        border-radius: 20px;
+        font-size: 0.74rem;
+        font-weight: 700;
+    }
+
+    .profile-section-title {
+        color: #173F35;
+        font-size: 1rem;
+        font-weight: 750;
+        margin-bottom: 5px;
+    }
+
+    .profile-section-description {
+        color: #68736D;
+        font-size: 0.82rem;
+        margin-bottom: 20px;
+    }
+
+    .profile-page .form-label {
+        color: #252A27;
+        font-size: 0.86rem;
+        font-weight: 650;
+        margin-bottom: 8px;
+    }
+
+    .profile-page .form-control {
+        min-height: 45px;
+        padding: 10px 13px;
+        border: 1px solid #DCE3DC;
+        border-radius: 8px;
+        background: #FAF8F2;
+        color: #252A27;
+        font-size: 0.9rem;
+        box-shadow: none;
+        transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .profile-page textarea.form-control {
+        min-height: 100px;
+        resize: vertical;
+    }
+
+    .profile-page .form-control:focus {
+        background: #FFFFFF;
+        border-color: #245B4B;
+        box-shadow: 0 0 0 3px rgba(36, 91, 75, 0.12);
+    }
+
+    .profile-divider {
+        border: 0;
+        border-top: 1px solid #E5E7E1;
+        margin: 30px 0 25px;
+        opacity: 1;
+    }
+
+    .profile-password-section {
+        padding: 21px;
+        background: #FAF8F2;
+        border: 1px solid #E5E7E1;
+        border-radius: 11px;
+    }
+
+    .profile-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: 28px;
+        padding-top: 22px;
+        border-top: 1px solid #E5E7E1;
+    }
+
+    .profile-save-btn,
+    .profile-cancel-btn {
+        min-height: 44px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        padding: 10px 22px;
+        border-radius: 8px;
+        font-size: 0.87rem;
+        font-weight: 650;
+    }
+
+    .profile-save-btn {
+        background: #173F35;
+        border: 1px solid #173F35;
+        color: #FFFFFF;
+    }
+
+    .profile-save-btn:hover {
+        background: #245B4B;
+        border-color: #245B4B;
+        color: #FFFFFF;
+    }
+
+    .profile-cancel-btn {
+        background: #FFFFFF;
+        border: 1px solid #D5DDD6;
+        color: #3E4942;
+        text-decoration: none;
+    }
+
+    .profile-cancel-btn:hover {
+        background: #F4F0E7;
+        color: #173F35;
+        border-color: #B8C8BC;
+    }
+
+    @media (max-width: 575.98px) {
+        .profile-card-body {
+            padding: 18px 15px;
+        }
+
+        .profile-card-header {
+            padding: 17px;
+        }
+
+        .profile-user-info {
+            padding: 14px;
+            gap: 12px;
+        }
+
+        .profile-avatar-large {
+            width: 55px;
+            height: 55px;
+            font-size: 1.4rem;
+        }
+
+        .profile-user-name {
+            font-size: 1rem;
+        }
+
+        .profile-password-section {
+            padding: 16px;
+        }
+
+        .profile-actions {
+            flex-direction: column;
+        }
+
+        .profile-actions .btn,
+        .profile-actions a {
+            width: 100%;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<div class="profile-page">
+
+    <!-- PAGE HEADING -->
+    <div class="mb-4">
+        <h1 class="profile-heading h2 mb-1">My Profile</h1>
+        <p class="profile-subtitle mb-0">
+            View and update your personal account information.
+        </p>
+    </div>
+
+
+    <!-- PROFILE CARD -->
+    <div class="profile-card">
+
+        <div class="profile-card-header">
+            <h2>
+                <i class="bi bi-person-circle me-2"></i>
+                Personal Account Information
+            </h2>
+        </div>
+
+        <div class="profile-card-body">
+
+            <!-- USER INFORMATION -->
+            <div class="profile-user-info">
+
+                <div class="profile-avatar-large">
+                    <i class="bi bi-person"></i>
+                </div>
+
+                <div>
+                    <h2 class="profile-user-name mb-0">
+                        {{ profile.first_name }} {{ profile.last_name }}
+                    </h2>
+
+                    <span class="profile-role-badge">
+                        <i class="bi bi-shield-check me-1"></i>
+                        {{ profile.role }}
+                    </span>
+                </div>
+
+            </div>
+
+
+            <!-- PROFILE FORM -->
+            <form method="post">
+
+                {% csrf_token %}
+
+                <h3 class="profile-section-title">
+                    Personal Information
+                </h3>
+
+                <p class="profile-section-description">
+                    Update your name, email address and contact information.
+                </p>
+
+                <div class="row g-3">
+
+                    <div class="col-12 col-md-6">
+                        <label class="form-label">First Name</label>
+
+                        <input
+                            type="text"
+                            name="first_name"
+                            class="form-control"
+                            value="{{ profile.first_name|default:'' }}"
+                        >
+                    </div>
+
+                    <div class="col-12 col-md-6">
+                        <label class="form-label">Last Name</label>
+
+                        <input
+                            type="text"
+                            name="last_name"
+                            class="form-control"
+                            value="{{ profile.last_name|default:'' }}"
+                        >
+                    </div>
+
+                    <div class="col-12">
+                        <label class="form-label">Email Address</label>
+
+                        <input
+                            type="email"
+                            name="email"
+                            class="form-control"
+                            value="{{ profile.email }}"
+                            required
+                        >
+                    </div>
+
+                    <div class="col-12">
+                        <label class="form-label">Address</label>
+
+                        <textarea
+                            name="address"
+                            class="form-control"
+                            rows="3"
+                        >{{ profile.address|default:'' }}</textarea>
+                    </div>
+
+                </div>
+
+
+                <!-- PASSWORD SECTION -->
+                <hr class="profile-divider">
+
+                <div class="profile-password-section">
+
+                    <h3 class="profile-section-title">
+                        <i class="bi bi-lock me-2"></i>
+                        Change Password
+                    </h3>
+
+                    <p class="profile-section-description">
+                        Leave both password fields empty if you do not want to change your password.
+                    </p>
+
+                    <div class="row g-3">
+
+                        <div class="col-12 col-md-6">
+                            <label class="form-label">New Password</label>
+
+                            <input
+                                type="password"
+                                name="new_password"
+                                class="form-control"
+                                minlength="8"
+                                autocomplete="new-password"
+                            >
+                        </div>
+
+                        <div class="col-12 col-md-6">
+                            <label class="form-label">Confirm New Password</label>
+
+                            <input
+                                type="password"
+                                name="confirm_password"
+                                class="form-control"
+                                minlength="8"
+                                autocomplete="new-password"
+                            >
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <!-- ACTION BUTTONS -->
+                <div class="profile-actions">
+
+                    <button type="submit" class="btn profile-save-btn">
+                        <i class="bi bi-check-lg"></i>
+                        Save Changes
+                    </button>
+
+                    <a href="{% url 'dashboard' %}" class="btn profile-cancel-btn">
+                        Cancel
+                    </a>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

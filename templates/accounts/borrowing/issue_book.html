@@ -1,0 +1,410 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Issue Book | WiseDom Library{% endblock %}
+
+{% block extra_css %}
+<style>
+    .issue-page {
+        max-width: 1250px;
+        margin: 0 auto;
+        padding: 28px 18px 40px;
+    }
+
+    .back-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        color: #173F35;
+        font-size: 13px;
+        font-weight: 650;
+        text-decoration: none;
+        margin-bottom: 15px;
+        transition: .2s ease;
+    }
+
+    .back-link:hover {
+        color: #245B4B;
+    }
+
+    .page-heading {
+        color: #173F35;
+        font-size: 27px;
+        font-weight: 750;
+        margin-bottom: 6px;
+    }
+
+    .page-subtitle {
+        color: #68736D;
+        font-size: 14px;
+        margin-bottom: 0;
+    }
+
+    .issue-card,
+    .policy-card {
+        height: 100%;
+        background: #FFFFFF;
+        border: 1px solid #E5E7E1;
+        border-radius: 14px;
+        box-shadow: 0 4px 17px rgba(23, 63, 53, .06);
+        overflow: hidden;
+    }
+
+    .card-heading {
+        padding: 19px 23px;
+        background: #FAF8F2;
+        border-bottom: 1px solid #E5E7E1;
+    }
+
+    .card-heading h2 {
+        color: #173F35;
+        font-size: 16px;
+        font-weight: 750;
+        margin: 0;
+    }
+
+    .issue-card-body {
+        padding: 27px;
+    }
+
+    .form-label {
+        display: block;
+        color: #34443B;
+        font-size: 13px;
+        font-weight: 700;
+        margin-bottom: 9px;
+    }
+
+    .required-mark {
+        color: #DC2626;
+    }
+
+    .issue-select {
+        width: 100%;
+        height: 49px;
+        padding: 10px 13px;
+        border: 1px solid #DDE3DC;
+        border-radius: 8px;
+        background-color: #FFFFFF;
+        color: #252A27;
+        font-size: 13px;
+        transition: .2s ease;
+    }
+
+    .issue-select:focus {
+        border-color: #537D6D;
+        box-shadow: 0 0 0 3px rgba(23, 63, 53, .09);
+        outline: none;
+    }
+
+    .form-help {
+        display: block;
+        color: #7A847E;
+        font-size: 11px;
+        margin-top: 8px;
+    }
+
+    .form-section {
+        margin-bottom: 27px;
+    }
+
+    .form-actions {
+        display: flex;
+        justify-content: flex-end;
+        flex-wrap: wrap;
+        gap: 10px;
+        padding-top: 21px;
+        border-top: 1px solid #E5E7E1;
+    }
+
+    .cancel-button,
+    .submit-button {
+        min-width: 145px;
+        min-height: 43px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        padding: 10px 17px;
+        border-radius: 8px;
+        font-size: 13px;
+        font-weight: 650;
+        text-decoration: none;
+        transition: .2s ease;
+    }
+
+    .cancel-button {
+        background: #FFFFFF;
+        border: 1px solid #DDE3DC;
+        color: #53645B;
+    }
+
+    .cancel-button:hover {
+        background: #F4F0E7;
+        color: #173F35;
+    }
+
+    .submit-button {
+        background: #173F35;
+        border: 1px solid #173F35;
+        color: #FFFFFF;
+    }
+
+    .submit-button:hover {
+        background: #245B4B;
+        border-color: #245B4B;
+        color: #FFFFFF;
+    }
+
+    .policy-card-body {
+        padding: 25px 23px;
+    }
+
+    .policy-intro {
+        color: #68736D;
+        font-size: 12px;
+        line-height: 1.6;
+        margin-bottom: 22px;
+    }
+
+    .policy-item {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        padding: 15px 0;
+        border-bottom: 1px solid #EAECE7;
+    }
+
+    .policy-item:last-child {
+        border-bottom: 0;
+        padding-bottom: 0;
+    }
+
+    .policy-icon {
+        width: 44px;
+        height: 44px;
+        flex: 0 0 44px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 11px;
+        background: #E8F0EA;
+        color: #173F35;
+        font-size: 19px;
+    }
+
+    .policy-value {
+        color: #173F35;
+        font-size: 21px;
+        font-weight: 800;
+        line-height: 1.2;
+    }
+
+    .policy-label {
+        color: #68736D;
+        font-size: 11px;
+        margin-top: 4px;
+    }
+
+    @media (max-width: 767px) {
+        .issue-page {
+            padding: 20px 12px 30px;
+        }
+
+        .page-heading {
+            font-size: 23px;
+        }
+
+        .card-heading {
+            padding: 16px 18px;
+        }
+
+        .issue-card-body {
+            padding: 20px 17px;
+        }
+
+        .policy-card-body {
+            padding: 19px 18px;
+        }
+
+        .form-actions {
+            flex-direction: column-reverse;
+        }
+
+        .cancel-button,
+        .submit-button {
+            width: 100%;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="issue-page">
+
+    <!-- Page Header -->
+    <div class="mb-4">
+        <a href="{% url 'borrowing_list' %}" class="back-link">
+            <i class="bi bi-arrow-left"></i>
+            Back to Borrowing Records
+        </a>
+
+        <h1 class="page-heading">Issue a Book</h1>
+        <p class="page-subtitle">
+            Create a new borrowing record for an active member.
+        </p>
+    </div>
+
+    <div class="row g-4 align-items-stretch">
+
+        <!-- Issue Form -->
+        <div class="col-12 col-lg-8">
+            <div class="issue-card">
+
+                <div class="card-heading">
+                    <h2>
+                        <i class="bi bi-journal-plus me-2"></i>
+                        Issue Details
+                    </h2>
+                </div>
+
+                <div class="issue-card-body">
+                    <form method="post" action="{% url 'issue_book' %}">
+                        {% csrf_token %}
+
+                        <!-- Member Selection -->
+                        <div class="form-section">
+                            <label for="username" class="form-label">
+                                Select Member
+                                <span class="required-mark">*</span>
+                            </label>
+
+                            <select id="username"
+                                    name="username"
+                                    class="issue-select"
+                                    required>
+                                <option value="">Choose a member</option>
+
+                                {% for member in members %}
+                                <option value="{{ member.username }}">
+                                    {{ member.username }}
+                                    {% if member.first_name or member.last_name %}
+                                        — {{ member.first_name }} {{ member.last_name }}
+                                    {% endif %}
+                                </option>
+                                {% endfor %}
+                            </select>
+
+                            <small class="form-help">
+                                <i class="bi bi-info-circle me-1"></i>
+                                Only active members are listed.
+                            </small>
+                        </div>
+
+                        <!-- Book Selection -->
+                        <div class="form-section">
+                            <label for="book_id" class="form-label">
+                                Select Book
+                                <span class="required-mark">*</span>
+                            </label>
+
+                            <select id="book_id"
+                                    name="book_id"
+                                    class="issue-select"
+                                    required>
+                                <option value="">Choose an available book</option>
+
+                                {% for book in books %}
+                                <option value="{{ book.book_id }}">
+                                    {{ book.title }} — {{ book.author }}
+                                    ({{ book.copies_available }} available)
+                                </option>
+                                {% endfor %}
+                            </select>
+
+                            <small class="form-help">
+                                <i class="bi bi-info-circle me-1"></i>
+                                Only books with available copies are listed.
+                            </small>
+                        </div>
+
+                        <!-- Form Actions -->
+                        <div class="form-actions">
+                            <a href="{% url 'borrowing_list' %}"
+                               class="cancel-button">
+                                <i class="bi bi-x-circle"></i>
+                                Cancel
+                            </a>
+
+                            <button type="submit" class="submit-button">
+                                <i class="bi bi-check-circle"></i>
+                                Confirm Book Issue
+                            </button>
+                        </div>
+
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Borrowing Policy -->
+        <div class="col-12 col-lg-4">
+            <div class="policy-card">
+
+                <div class="card-heading">
+                    <h2>
+                        <i class="bi bi-shield-check me-2"></i>
+                        Borrowing Policy
+                    </h2>
+                </div>
+
+                <div class="policy-card-body">
+
+                    <p class="policy-intro">
+                        Please follow the standard library borrowing rules
+                        when issuing books to members.
+                    </p>
+
+                    <div class="policy-item">
+                        <div class="policy-icon">
+                            <i class="bi bi-calendar-check"></i>
+                        </div>
+                        <div>
+                            <div class="policy-value">14 Days</div>
+                            <div class="policy-label">
+                                Standard loan period
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="policy-item">
+                        <div class="policy-icon">
+                            <i class="bi bi-book"></i>
+                        </div>
+                        <div>
+                            <div class="policy-value">3 Books</div>
+                            <div class="policy-label">
+                                Maximum active books per member
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="policy-item">
+                        <div class="policy-icon">
+                            <i class="bi bi-cash-coin"></i>
+                        </div>
+                        <div>
+                            <div class="policy-value">BDT 5 / day</div>
+                            <div class="policy-label">
+                                Late return fine rate
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+{% endblock %}

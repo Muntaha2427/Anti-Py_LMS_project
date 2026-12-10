@@ -1,0 +1,244 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Create Account | WiseDom Library{% endblock %}
+
+{% block extra_css %}
+<style>
+    .register-page {
+        min-height: calc(100vh - 150px);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 45px 16px;
+        background: #F4F0E7;
+    }
+
+    .register-card {
+        width: 100%;
+        max-width: 460px;
+        background: #FFFFFF;
+        border: 1px solid #E5E7E1;
+        border-radius: 16px;
+        padding: 34px;
+        box-shadow: 0 12px 35px rgba(23, 63, 53, .09);
+    }
+
+    .register-brand {
+        width: 54px;
+        height: 54px;
+        margin: 0 auto 18px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 14px;
+        background: #173F35;
+        color: #FFFFFF;
+        font-size: 24px;
+        font-weight: 800;
+    }
+
+    .register-title {
+        color: #173F35;
+        font-size: 1.65rem;
+        font-weight: 750;
+    }
+
+    .register-subtitle {
+        color: #68736D;
+        font-size: .9rem;
+    }
+
+    .register-card .form-label {
+        color: #252A27;
+        font-size: .88rem;
+        font-weight: 600;
+        margin-bottom: 7px;
+    }
+
+    .register-card .form-control {
+        min-height: 45px;
+        padding: 10px 12px;
+        border: 1px solid #D9DED8;
+        border-radius: 9px;
+        background: #FAF8F2;
+        color: #252A27;
+        font-size: .91rem;
+    }
+
+    .register-card .form-control:focus {
+        border-color: #173F35;
+        background: #FFFFFF;
+        box-shadow: 0 0 0 .2rem rgba(23, 63, 53, .12);
+    }
+
+    .register-submit {
+        min-height: 47px;
+        border: none;
+        border-radius: 9px;
+        background: #173F35;
+        color: #FFFFFF;
+        font-weight: 650;
+        transition: background .2s ease;
+    }
+
+    .register-submit:hover {
+        background: #102F28;
+        color: #FFFFFF;
+    }
+
+    .register-link {
+        color: #173F35;
+        font-weight: 650;
+        text-decoration: none;
+    }
+
+    .register-link:hover {
+        color: #245B4B;
+        text-decoration: underline;
+    }
+
+    .register-home-link {
+        color: #68736D;
+        font-size: .88rem;
+        text-decoration: none;
+    }
+
+    .register-home-link:hover {
+        color: #173F35;
+    }
+
+    @media (max-width: 480px) {
+        .register-page {
+            padding: 28px 14px;
+        }
+
+        .register-card {
+            padding: 26px 21px;
+            border-radius: 13px;
+        }
+
+        .register-title {
+            font-size: 1.45rem;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="register-page">
+
+    <div class="register-card">
+
+        <div class="register-brand">W</div>
+
+        <div class="text-center mb-4">
+            <h1 class="register-title mb-2">Create Your Account</h1>
+            <p class="register-subtitle mb-0">
+                Join WiseDom Library and start exploring.
+            </p>
+        </div>
+
+        <form method="post" action="{% url 'register' %}">
+            {% csrf_token %}
+
+            <div class="row g-3 mb-3">
+                <div class="col-6">
+                    <label for="first_name" class="form-label">First Name</label>
+                    <input
+                        type="text"
+                        name="first_name"
+                        id="first_name"
+                        class="form-control"
+                        placeholder="First name"
+                        autocomplete="given-name"
+                        required
+                    >
+                </div>
+
+                <div class="col-6">
+                    <label for="last_name" class="form-label">Last Name</label>
+                    <input
+                        type="text"
+                        name="last_name"
+                        id="last_name"
+                        class="form-control"
+                        placeholder="Last name"
+                        autocomplete="family-name"
+                        required
+                    >
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <label for="email" class="form-label">Email Address</label>
+                <input
+                    type="email"
+                    class="form-control"
+                    id="email"
+                    name="email"
+                    placeholder="name@example.com"
+                    autocomplete="email"
+                    required
+                >
+            </div>
+
+            <div class="mb-3">
+                <label for="username" class="form-label">Username</label>
+                <input
+                    type="text"
+                    class="form-control"
+                    id="username"
+                    name="username"
+                    placeholder="Choose a username"
+                    autocomplete="username"
+                    required
+                >
+            </div>
+
+            <div class="mb-3">
+                <label for="password" class="form-label">Password</label>
+                <input
+                    type="password"
+                    class="form-control"
+                    id="password"
+                    name="password"
+                    placeholder="At least 8 characters"
+                    autocomplete="new-password"
+                    minlength="8"
+                    required
+                >
+            </div>
+
+            <div class="mb-4">
+                <label for="confirm_password" class="form-label">
+                    Confirm Password
+                </label>
+                <input
+                    type="password"
+                    class="form-control"
+                    id="confirm_password"
+                    name="confirm_password"
+                    placeholder="Enter password again"
+                    autocomplete="new-password"
+                    minlength="8"
+                    required
+                >
+            </div>
+
+            <button type="submit" class="btn register-submit w-100">
+                Create Account
+            </button>
+        </form>
+
+        <div class="text-center mt-4">
+            <span class="text-secondary small">Already registered?</span>
+            <a href="{% url 'login' %}" class="register-link small ms-1">
+                Sign in
+            </a>
+        </div>
+
+
+    </div>
+</div>
+{% endblock %}

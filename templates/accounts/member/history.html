@@ -1,0 +1,419 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Borrowing History | WiseDom Library{% endblock %}
+
+{% block extra_css %}
+<style>
+    .member-history-page {
+        width: 100%;
+        max-width: 1450px;
+        margin: 0 auto;
+        padding: 28px 18px 40px;
+    }
+
+    .history-heading {
+        color: #173F35;
+        font-size: 27px;
+        font-weight: 750;
+        margin-bottom: 6px;
+    }
+
+    .history-subtitle {
+        color: #68736D;
+        font-size: 14px;
+        line-height: 1.6;
+        margin: 0;
+    }
+
+    .history-card {
+        width: 100%;
+        background: #FFFFFF;
+        border: 1px solid #E5E7E1;
+        border-radius: 13px;
+        box-shadow: 0 4px 16px rgba(23, 63, 53, .055);
+        overflow: hidden;
+    }
+
+    .history-card-header {
+        min-height: 82px;
+        padding: 17px 21px;
+        background: #FAF8F2;
+        border-bottom: 1px solid #E5E7E1;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 14px;
+    }
+
+    .history-section-title {
+        color: #173F35;
+        font-size: 16px;
+        font-weight: 750;
+        margin-bottom: 4px;
+    }
+
+    .history-section-subtitle {
+        color: #68736D;
+        font-size: 12px;
+        margin: 0;
+    }
+
+    .browse-books-button {
+        min-width: 125px;
+        min-height: 38px;
+        padding: 8px 14px;
+        display: inline-flex;
+        justify-content: center;
+        align-items: center;
+        gap: 7px;
+        background: #173F35;
+        border: 1px solid #173F35;
+        border-radius: 8px;
+        color: #FFFFFF;
+        font-size: 12px;
+        font-weight: 650;
+        text-decoration: none;
+        transition: .2s ease;
+        white-space: nowrap;
+    }
+
+    .browse-books-button:hover {
+        background: #245B4B;
+        border-color: #245B4B;
+        color: #FFFFFF;
+    }
+
+    .history-table {
+        width: 100%;
+        min-width: 1050px;
+        margin: 0;
+    }
+
+    .history-table thead th {
+        height: 52px;
+        padding: 12px 13px;
+        background: #F4F0E7;
+        color: #53645B;
+        border-bottom: 1px solid #E5E7E1;
+        font-size: 10px;
+        font-weight: 750;
+        letter-spacing: .35px;
+        text-transform: uppercase;
+        white-space: nowrap;
+        vertical-align: middle;
+    }
+
+    .history-table tbody td {
+        height: 72px;
+        padding: 12px 13px;
+        color: #3D4841;
+        border-color: #EEF0EB;
+        font-size: 12px;
+        vertical-align: middle;
+    }
+
+    .history-table tbody tr:hover {
+        background: #FAF8F2;
+    }
+
+    .loan-id {
+        color: #173F35;
+        font-weight: 750;
+        white-space: nowrap;
+    }
+
+    .history-book-title {
+        min-width: 145px;
+        max-width: 230px;
+        color: #252A27;
+        font-weight: 700;
+        line-height: 1.5;
+    }
+
+    .history-author {
+        min-width: 110px;
+        max-width: 180px;
+        color: #53645B;
+        line-height: 1.5;
+    }
+
+    .history-date {
+        color: #53645B;
+        font-size: 11px;
+        white-space: nowrap;
+    }
+
+    .not-returned {
+        color: #9A6B25;
+        font-size: 11px;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+
+    .history-status {
+        display: inline-flex;
+        justify-content: center;
+        align-items: center;
+        gap: 5px;
+        padding: 6px 10px;
+        border-radius: 30px;
+        font-size: 10px;
+        font-weight: 750;
+        white-space: nowrap;
+    }
+
+    .status-returned {
+        background: #E7F5EB;
+        color: #16713B;
+    }
+
+    .status-overdue {
+        background: #FCE9E7;
+        color: #B42318;
+    }
+
+    .status-issued {
+        background: #E8F0EA;
+        color: #173F35;
+    }
+
+    .status-other {
+        background: #EEF0EB;
+        color: #53645B;
+    }
+
+    .history-empty-state {
+        padding: 55px 20px !important;
+        text-align: center;
+        color: #68736D !important;
+    }
+
+    .history-empty-icon {
+        width: 56px;
+        height: 56px;
+        margin: 0 auto 13px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        border-radius: 50%;
+        background: #E8F0EA;
+        color: #173F35;
+        font-size: 25px;
+    }
+
+    .history-empty-state h3 {
+        color: #173F35;
+        font-size: 15px;
+        font-weight: 750;
+        margin-bottom: 6px;
+    }
+
+    .history-empty-state p {
+        color: #68736D;
+        font-size: 12px;
+        margin-bottom: 16px;
+    }
+
+    .empty-browse-button {
+        min-height: 36px;
+        padding: 8px 14px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        background: #173F35;
+        border: 1px solid #173F35;
+        border-radius: 7px;
+        color: #FFFFFF;
+        font-size: 11px;
+        font-weight: 650;
+        text-decoration: none;
+    }
+
+    .empty-browse-button:hover {
+        background: #245B4B;
+        color: #FFFFFF;
+    }
+
+    @media (max-width: 767px) {
+        .member-history-page {
+            padding: 20px 12px 30px;
+        }
+
+        .history-heading {
+            font-size: 23px;
+        }
+
+        .history-card-header {
+            padding: 15px 16px;
+            align-items: flex-start;
+        }
+
+        .browse-books-button {
+            width: 100%;
+        }
+
+        .history-table {
+            min-width: 1000px;
+        }
+    }
+
+    @media (max-width: 380px) {
+        .member-history-page {
+            padding-left: 9px;
+            padding-right: 9px;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="member-history-page">
+
+    <!-- Page Heading -->
+    <div class="mb-4">
+        <h1 class="history-heading">My Borrowing History</h1>
+        <p class="history-subtitle">
+            Review your issued and returned books.
+        </p>
+    </div>
+
+    <!-- Borrowing Records -->
+    <div class="history-card">
+
+        <div class="history-card-header">
+            <div>
+                <h2 class="history-section-title">
+                    <i class="bi bi-journal-bookmark me-2"></i>
+                    My Borrowing Records
+                </h2>
+                <p class="history-section-subtitle">
+                    Your personal borrowing history
+                </p>
+            </div>
+
+            <a href="{% url 'book_list' %}" class="browse-books-button">
+                <i class="bi bi-book"></i>
+                Browse Books
+            </a>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table table-hover align-middle history-table">
+                <thead>
+                    <tr>
+                        <th>Loan ID</th>
+                        <th>Book</th>
+                        <th>Author</th>
+                        <th>Issue Date</th>
+                        <th>Due Date</th>
+                        <th>Return Date</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for loan in loans %}
+                    <tr>
+
+                        <td>
+                            <span class="loan-id">
+                                #{{ loan.loan_id }}
+                            </span>
+                        </td>
+
+                        <td>
+                            <div class="history-book-title">
+                                {{ loan.book.title }}
+                            </div>
+                        </td>
+
+                        <td>
+                            <div class="history-author">
+                                {{ loan.book.author }}
+                            </div>
+                        </td>
+
+                        <td>
+                            <span class="history-date">
+                                {{ loan.issue_date|date:"d M Y" }}
+                            </span>
+                        </td>
+
+                        <td>
+                            <span class="history-date">
+                                {{ loan.expected_return_date|date:"d M Y" }}
+                            </span>
+                        </td>
+
+                        <td>
+                            {% if loan.actual_return_date %}
+                                <span class="history-date">
+                                    {{ loan.actual_return_date|date:"d M Y" }}
+                                </span>
+                            {% else %}
+                                <span class="not-returned">
+                                    Not returned
+                                </span>
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            {% if loan.status == 'Returned' %}
+                                <span class="history-status status-returned">
+                                    <i class="bi bi-check-circle"></i>
+                                    Returned
+                                </span>
+
+                            {% elif loan.status == 'Issued' and loan.expected_return_date < now %}
+                                <span class="history-status status-overdue">
+                                    <i class="bi bi-exclamation-circle"></i>
+                                    Overdue
+                                </span>
+
+                            {% elif loan.status == 'Issued' %}
+                                <span class="history-status status-issued">
+                                    <i class="bi bi-book-half"></i>
+                                    Issued
+                                </span>
+
+                            {% else %}
+                                <span class="history-status status-other">
+                                    {{ loan.status }}
+                                </span>
+                            {% endif %}
+                        </td>
+
+                    </tr>
+
+                    {% empty %}
+                    <tr>
+                        <td colspan="7" class="history-empty-state">
+
+                            <div class="history-empty-icon">
+                                <i class="bi bi-journal-x"></i>
+                            </div>
+
+                            <h3>No borrowing history yet</h3>
+
+                            <p>
+                                Your borrowed books will appear here.
+                            </p>
+
+                            <a href="{% url 'book_list' %}" class="empty-browse-button">
+                                <i class="bi bi-book"></i>
+                                Explore Books
+                            </a>
+
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+    </div>
+</div>
+{% endblock %}

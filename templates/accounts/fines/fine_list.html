@@ -1,0 +1,522 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Fine Management | WiseDom Library{% endblock %}
+
+{% block extra_css %}
+<style>
+    .fine-page {
+        max-width: 1550px;
+        margin: 0 auto;
+        padding: 28px 18px 40px;
+    }
+
+    .fine-heading {
+        color: #173F35;
+        font-size: 27px;
+        font-weight: 750;
+        margin-bottom: 6px;
+    }
+
+    .fine-subtitle {
+        color: #68736D;
+        font-size: 14px;
+        margin-bottom: 0;
+    }
+
+    .staff-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        padding: 8px 13px;
+        border-radius: 30px;
+        background: #E8F0EA;
+        color: #173F35;
+        border: 1px solid #D5E4D9;
+        font-size: 12px;
+        font-weight: 700;
+        white-space: nowrap;
+    }
+
+    .fine-card {
+        background: #FFFFFF;
+        border: 1px solid #E5E7E1;
+        border-radius: 13px;
+        box-shadow: 0 4px 16px rgba(23, 63, 53, .055);
+        overflow: hidden;
+    }
+
+    .filter-body {
+        padding: 21px;
+    }
+
+    .filter-label {
+        display: block;
+        color: #53645B;
+        font-size: 13px;
+        font-weight: 650;
+        margin-bottom: 7px;
+    }
+
+    .filter-control {
+        width: 100%;
+        height: 46px;
+        padding: 9px 12px;
+        border: 1px solid #DDE3DC;
+        border-radius: 8px;
+        background: #FFFFFF;
+        color: #252A27;
+        font-size: 14px;
+    }
+
+    .filter-control:focus {
+        border-color: #537D6D;
+        box-shadow: 0 0 0 3px rgba(23, 63, 53, .09);
+        outline: none;
+    }
+
+    .filter-button,
+    .reset-button {
+        width: 100%;
+        height: 46px;
+        display: inline-flex;
+        justify-content: center;
+        align-items: center;
+        gap: 6px;
+        border-radius: 8px;
+        font-size: 14px;
+        font-weight: 650;
+        text-decoration: none;
+        transition: .2s ease;
+    }
+
+    .filter-button {
+        background: #173F35;
+        border: 1px solid #173F35;
+        color: #FFFFFF;
+    }
+
+    .filter-button:hover {
+        background: #245B4B;
+        color: #FFFFFF;
+    }
+
+    .reset-button {
+        background: #FFFFFF;
+        border: 1px solid #DDE3DC;
+        color: #53645B;
+    }
+
+    .reset-button:hover {
+        background: #F4F0E7;
+        color: #173F35;
+    }
+
+    .records-header {
+        padding: 19px 22px;
+        background: #FAF8F2;
+        border-bottom: 1px solid #E5E7E1;
+    }
+
+    .records-title {
+        color: #173F35;
+        font-size: 18px;
+        font-weight: 750;
+        margin-bottom: 4px;
+    }
+
+    .records-description {
+        color: #68736D;
+        font-size: 13px;
+        margin: 0;
+    }
+
+    .record-count {
+        display: inline-flex;
+        align-items: center;
+        padding: 8px 13px;
+        border-radius: 30px;
+        background: #E8F0EA;
+        color: #173F35;
+        font-size: 12px;
+        font-weight: 700;
+        white-space: nowrap;
+    }
+
+    /* Fine table */
+    .fine-table {
+        min-width: 1100px;
+        margin: 0;
+    }
+
+    .fine-table thead th {
+        height: 56px;
+        padding: 14px 15px;
+        background: #F4F0E7;
+        color: #53645B;
+        border-bottom: 1px solid #E5E7E1;
+        font-size: 11px;
+        font-weight: 750;
+        letter-spacing: .4px;
+        text-transform: uppercase;
+        white-space: nowrap;
+        vertical-align: middle;
+    }
+
+    .fine-table tbody td {
+        min-height: 88px;
+        padding: 17px 15px;
+        color: #3D4841;
+        border-color: #EEF0EB;
+        font-size: 14px;
+        vertical-align: middle;
+    }
+
+    .fine-table tbody tr:hover {
+        background: #FAF8F2;
+    }
+
+    .fine-id {
+        color: #173F35;
+        font-size: 14px;
+        font-weight: 800;
+        white-space: nowrap;
+    }
+
+    .member-name {
+        color: #252A27;
+        font-size: 14px;
+        font-weight: 750;
+        line-height: 1.4;
+    }
+
+    .member-email {
+        display: inline-block;
+        color: #7A847E;
+        font-size: 12px;
+        margin-top: 4px;
+        overflow-wrap: anywhere;
+    }
+
+    .book-title {
+        color: #252A27;
+        font-size: 14px;
+        font-weight: 700;
+        min-width: 150px;
+        line-height: 1.5;
+    }
+
+    .fine-amount {
+        color: #173F35;
+        font-size: 16px;
+        font-weight: 850;
+        white-space: nowrap;
+    }
+
+    .fine-reason {
+        max-width: 200px;
+        color: #53645B;
+        font-size: 13px;
+        line-height: 1.6;
+    }
+
+    .date-value {
+        white-space: nowrap;
+        font-size: 13px;
+    }
+
+    .payment-badge {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        padding: 7px 12px;
+        border-radius: 30px;
+        font-size: 12px;
+        font-weight: 750;
+        white-space: nowrap;
+    }
+
+    .payment-paid {
+        background: #E7F5EB;
+        color: #16713B;
+    }
+
+    .payment-unpaid {
+        background: #FCE9E7;
+        color: #B42318;
+    }
+
+    .mark-paid-button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        min-height: 37px;
+        padding: 8px 13px;
+        background: #173F35;
+        border: 1px solid #173F35;
+        border-radius: 7px;
+        color: #FFFFFF;
+        font-size: 12px;
+        font-weight: 700;
+        white-space: nowrap;
+        transition: .2s ease;
+        cursor: pointer;
+    }
+
+    .mark-paid-button:hover {
+        background: #245B4B;
+        border-color: #245B4B;
+    }
+
+    .completed-label {
+        color: #68736D;
+        font-size: 12px;
+        white-space: nowrap;
+    }
+
+    .empty-state {
+        padding: 60px 20px !important;
+        color: #68736D !important;
+        text-align: center;
+    }
+
+    .empty-state i {
+        display: block;
+        color: #9BA99F;
+        font-size: 40px;
+        margin-bottom: 13px;
+    }
+
+    .empty-state h3 {
+        color: #173F35;
+        font-size: 17px;
+        font-weight: 750;
+    }
+
+    .empty-state p {
+        font-size: 13px;
+        margin-bottom: 0;
+    }
+
+    @media (max-width: 767px) {
+        .fine-page {
+            padding: 20px 12px 30px;
+        }
+
+        .fine-heading {
+            font-size: 23px;
+        }
+
+        .filter-body {
+            padding: 16px;
+        }
+
+        .records-header {
+            padding: 16px;
+        }
+
+        .fine-table tbody td {
+            padding: 14px 12px;
+        }
+    }
+</style>
+{% endblock %}
+
+
+{% block content %}
+<div class="fine-page">
+
+    <!-- Page Header -->
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+        <div>
+            <h1 class="fine-heading">Fine Management</h1>
+            <p class="fine-subtitle">
+                Review late-return fines and payment records.
+            </p>
+        </div>
+
+        <span class="staff-badge">
+            <i class="bi bi-shield-check"></i>
+            Staff Management
+        </span>
+    </div>
+
+
+    <!-- Payment Status Filter -->
+    <div class="fine-card mb-4">
+        <div class="filter-body">
+            <form method="get" action="{% url 'fine_list' %}">
+                <div class="row g-3 align-items-end">
+
+                    <div class="col-12 col-md-8">
+                        <label for="fineStatus" class="filter-label">
+                            Payment Status
+                        </label>
+
+                        <select name="status"
+                                id="fineStatus"
+                                class="filter-control">
+                            <option value="">All Payments</option>
+                            <option value="Unpaid" {% if selected_status == 'Unpaid' %}selected{% endif %}>Unpaid</option>
+                            <option value="Paid" {% if selected_status == 'Paid' %}selected{% endif %}>Paid</option>
+                        </select>
+                    </div>
+
+                    <div class="col-6 col-md-2">
+                        <button type="submit" class="filter-button">
+                            <i class="bi bi-funnel"></i>
+                            Filter
+                        </button>
+                    </div>
+
+                    <div class="col-6 col-md-2">
+                        <a href="{% url 'fine_list' %}" class="reset-button">
+                            <i class="bi bi-arrow-counterclockwise"></i>
+                            Reset
+                        </a>
+                    </div>
+
+                </div>
+            </form>
+        </div>
+    </div>
+
+
+    <!-- Fine Records -->
+    <div class="fine-card">
+
+        <div class="records-header d-flex justify-content-between align-items-center flex-wrap gap-2">
+            <div>
+                <h2 class="records-title">
+                    <i class="bi bi-cash-coin me-2"></i>
+                    Fine Records
+                </h2>
+                <p class="records-description">
+                    Fine details and payment status
+                </p>
+            </div>
+
+            <span class="record-count">
+                {{ fines|length }} record(s)
+            </span>
+        </div>
+
+
+        <div class="table-responsive">
+            <table class="table table-hover align-middle fine-table">
+
+                <thead>
+                    <tr>
+                        <th>Fine ID</th>
+                        <th>Member</th>
+                        <th>Book</th>
+                        <th>Amount</th>
+                        <th>Reason</th>
+                        <th>Created</th>
+                        <th>Payment Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for fine in fines %}
+                    <tr>
+
+                        <td>
+                            <span class="fine-id">
+                                #{{ fine.fine_id }}
+                            </span>
+                        </td>
+
+                        <td>
+                            <div class="member-name">
+                                {{ fine.loan.member.username }}
+                            </div>
+                            <span class="member-email">
+                                {{ fine.loan.member.email }}
+                            </span>
+                        </td>
+
+                        <td>
+                            <div class="book-title">
+                                {{ fine.loan.book.title }}
+                            </div>
+                        </td>
+
+                        <td>
+                            <span class="fine-amount">
+                                ৳{{ fine.fine_amount }}
+                            </span>
+                        </td>
+
+                        <td>
+                            <div class="fine-reason">
+                                {{ fine.reason|default:"Late return" }}
+                            </div>
+                        </td>
+
+                        <td>
+                            <span class="date-value">
+                                {{ fine.created_at|date:"d M Y" }}
+                            </span>
+                        </td>
+
+                        <td>
+                            {% if fine.payment_status == 'Paid' %}
+                                <span class="payment-badge payment-paid">
+                                    <i class="bi bi-check-circle"></i>
+                                    Paid
+                                </span>
+                            {% else %}
+                                <span class="payment-badge payment-unpaid">
+                                    <i class="bi bi-exclamation-circle"></i>
+                                    Unpaid
+                                </span>
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            {% if fine.payment_status != 'Paid' %}
+                                <form method="post"
+                                      action="{% url 'mark_fine_paid' fine.fine_id %}"
+                                      onsubmit="return confirm('Confirm that this fine has been paid?');">
+                                    {% csrf_token %}
+
+                                    <button type="submit" class="mark-paid-button">
+                                        <i class="bi bi-check2-circle"></i>
+                                        Mark Paid
+                                    </button>
+                                </form>
+                            {% else %}
+                                <span class="completed-label">
+                                    <i class="bi bi-check-circle me-1"></i>
+                                    {% if fine.paid_at %}
+                                        {{ fine.paid_at|date:"d M Y" }}
+                                    {% else %}
+                                        Completed
+                                    {% endif %}
+                                </span>
+                            {% endif %}
+                        </td>
+
+                    </tr>
+
+                    {% empty %}
+                    <tr>
+                        <td colspan="8" class="empty-state">
+                            <i class="bi bi-receipt"></i>
+                            <h3>No fine records found</h3>
+                            <p>There are no records for this filter.</p>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+
+            </table>
+        </div>
+    </div>
+
+</div>
+{% endblock %}

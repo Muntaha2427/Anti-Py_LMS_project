@@ -1,0 +1,783 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Library Reports | WiseDom Library{% endblock %}
+
+{% block extra_css %}
+<style>
+    .reports-page {
+        width: 100%;
+        max-width: 1550px;
+        margin: 0 auto;
+    }
+
+    .report-heading {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 15px;
+        margin-bottom: 25px;
+    }
+
+    .report-heading h1 {
+        color: #173F35;
+        font-size: clamp(1.35rem, 2.5vw, 1.8rem);
+        font-weight: 800;
+        margin: 0;
+    }
+
+    .report-heading p {
+        color: #68736D;
+        margin: 6px 0 0;
+        font-size: .88rem;
+    }
+
+    .report-card {
+        height: 100%;
+        min-width: 0;
+        background: #fff;
+        border: 1px solid #E5E7E1;
+        border-radius: 14px;
+        padding: 21px;
+        box-shadow: 0 3px 14px rgba(23, 63, 53, .045);
+    }
+
+    .stat-card {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        min-height: 112px;
+    }
+
+    .stat-icon {
+        width: 49px;
+        height: 49px;
+        flex: 0 0 49px;
+        display: grid;
+        place-items: center;
+        border-radius: 12px;
+        font-size: 1.35rem;
+    }
+
+    .icon-green { background: #E8F0EA; color: #173F35; }
+    .icon-gold { background: #F6F0E4; color: #98733D; }
+    .icon-blue { background: #EAF1F7; color: #35658B; }
+    .icon-red { background: #FCECEC; color: #DC2626; }
+
+    .stat-label {
+        color: #68736D;
+        font-size: .78rem;
+        font-weight: 600;
+        margin-bottom: 5px;
+    }
+
+    .stat-number {
+        color: #173F35;
+        font-size: clamp(1.35rem, 2vw, 1.8rem);
+        font-weight: 800;
+        line-height: 1.2;
+        overflow-wrap: anywhere;
+    }
+
+    .section-card {
+        background: #fff;
+        border: 1px solid #E5E7E1;
+        border-radius: 14px;
+        overflow: hidden;
+        height: 100%;
+        box-shadow: 0 3px 14px rgba(23, 63, 53, .045);
+    }
+
+    .section-header {
+        padding: 18px 21px;
+        border-bottom: 1px solid #E5E7E1;
+    }
+
+    .section-header h5 {
+        color: #173F35;
+        font-size: .98rem;
+        font-weight: 750;
+        margin: 0;
+    }
+
+    .section-header p {
+        color: #68736D;
+        font-size: .78rem;
+        margin: 5px 0 0;
+    }
+
+    .chart-body {
+        position: relative;
+        width: 100%;
+        height: 310px;
+        padding: 18px;
+    }
+
+    .chart-body canvas {
+        max-width: 100%;
+    }
+
+    .table thead th {
+        background: #FAF8F2;
+        color: #68736D;
+        font-size: .72rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: .4px;
+        white-space: nowrap;
+        padding: 14px 16px;
+        border-bottom: 1px solid #E5E7E1;
+    }
+
+    .table tbody td {
+        padding: 14px 16px;
+        font-size: .83rem;
+        vertical-align: middle;
+        border-color: #EDF0EB;
+    }
+
+    .table tbody tr:hover {
+        background: #FAF8F2;
+    }
+
+    .status-badge {
+        display: inline-flex;
+        align-items: center;
+        padding: 6px 10px;
+        border-radius: 20px;
+        font-size: .72rem;
+        font-weight: 700;
+        white-space: nowrap;
+    }
+
+    .status-issued {
+        background: #EAF1F7;
+        color: #35658B;
+    }
+
+    .status-returned {
+        background: #E8F5EC;
+        color: #16803D;
+    }
+
+    .status-overdue {
+        background: #FCECEC;
+        color: #DC2626;
+    }
+
+    .category-row {
+        padding: 13px 20px;
+        border-bottom: 1px solid #EDF0EB;
+    }
+
+    .category-row:last-child {
+        border-bottom: 0;
+    }
+
+    .category-name {
+        color: #252A27;
+        font-size: .85rem;
+        font-weight: 600;
+        overflow-wrap: anywhere;
+    }
+
+    .category-count {
+        color: #173F35;
+        font-size: .85rem;
+        font-weight: 800;
+    }
+
+    .category-progress {
+        height: 7px;
+        background: #E8F0EA;
+        border-radius: 10px;
+        overflow: hidden;
+        margin-top: 9px;
+    }
+
+    .category-progress-bar {
+        height: 100%;
+        background: #245B4B;
+        border-radius: 10px;
+    }
+
+    .empty-state {
+        padding: 35px 15px;
+        text-align: center;
+        color: #68736D;
+        font-size: .85rem;
+    }
+
+    .empty-state i {
+        display: block;
+        color: #AAB7AE;
+        font-size: 2rem;
+        margin-bottom: 10px;
+    }
+
+    @media (max-width: 767.98px) {
+        .report-card {
+            padding: 16px;
+        }
+
+        .chart-body {
+            height: 275px;
+            padding: 13px;
+        }
+
+        .section-header {
+            padding: 16px;
+        }
+
+        .table thead th,
+        .table tbody td {
+            padding: 12px;
+        }
+    }
+
+    @media (max-width: 480px) {
+        .stat-card {
+            min-height: 95px;
+            gap: 12px;
+        }
+
+        .stat-icon {
+            width: 43px;
+            height: 43px;
+            flex-basis: 43px;
+            font-size: 1.15rem;
+        }
+
+        .chart-body {
+            height: 250px;
+        }
+    }
+</style>
+{% endblock %}
+
+
+{% block content %}
+<div class="reports-page">
+
+    <!-- Page Heading -->
+    <div class="report-heading">
+        <div>
+            <h1>
+                <i class="bi bi-bar-chart-line me-2"></i>
+                Library Reports
+            </h1>
+            <p>Library performance, borrowing activity and user statistics</p>
+        </div>
+
+    </div>
+
+
+    <!-- Summary Cards -->
+    <div class="row g-3 mb-4">
+
+        <div class="col-12 col-sm-6 col-xl-3">
+            <div class="report-card stat-card">
+                <div class="stat-icon icon-green">
+                    <i class="bi bi-book"></i>
+                </div>
+                <div>
+                    <div class="stat-label">Total Books</div>
+                    <div class="stat-number">{{ total_books|default:0 }}</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12 col-sm-6 col-xl-3">
+            <div class="report-card stat-card">
+                <div class="stat-icon icon-gold">
+                    <i class="bi bi-bookmark-check"></i>
+                </div>
+                <div>
+                    <div class="stat-label">Available Books</div>
+                    <div class="stat-number">{{ available_books|default:0 }}</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12 col-sm-6 col-xl-3">
+            <div class="report-card stat-card">
+                <div class="stat-icon icon-blue">
+                    <i class="bi bi-people"></i>
+                </div>
+                <div>
+                    <div class="stat-label">Total Members</div>
+                    <div class="stat-number">{{ total_members|default:0 }}</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12 col-sm-6 col-xl-3">
+            <div class="report-card stat-card">
+                <div class="stat-icon icon-green">
+                    <i class="bi bi-person-badge"></i>
+                </div>
+                <div>
+                    <div class="stat-label">Total Librarians</div>
+                    <div class="stat-number">{{ total_librarians|default:0 }}</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12 col-sm-6 col-xl-3">
+            <div class="report-card stat-card">
+                <div class="stat-icon icon-blue">
+                    <i class="bi bi-arrow-left-right"></i>
+                </div>
+                <div>
+                    <div class="stat-label">Total Borrowings</div>
+                    <div class="stat-number">{{ total_loans|default:0 }}</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12 col-sm-6 col-xl-3">
+            <div class="report-card stat-card">
+                <div class="stat-icon icon-gold">
+                    <i class="bi bi-journal-arrow-up"></i>
+                </div>
+                <div>
+                    <div class="stat-label">Active Borrowings</div>
+                    <div class="stat-number">{{ active_loans|default:0 }}</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12 col-sm-6 col-xl-3">
+            <div class="report-card stat-card">
+                <div class="stat-icon icon-red">
+                    <i class="bi bi-exclamation-circle"></i>
+                </div>
+                <div>
+                    <div class="stat-label">Overdue Borrowings</div>
+                    <div class="stat-number">{{ overdue_loans|default:0 }}</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12 col-sm-6 col-xl-3">
+            <div class="report-card stat-card">
+                <div class="stat-icon icon-green">
+                    <i class="bi bi-collection"></i>
+                </div>
+                <div>
+                    <div class="stat-label">Total Categories</div>
+                    <div class="stat-number">{{ total_categories|default:0 }}</div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+
+    <!-- Charts -->
+    <div class="row g-3 mb-4">
+
+        <div class="col-12 col-xl-6">
+            <div class="section-card">
+                <div class="section-header">
+                    <h5><i class="bi bi-bar-chart me-2"></i>Books by Category</h5>
+                    <p>Number of books available in each category</p>
+                </div>
+                <div class="chart-body">
+                    <canvas id="categoryChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12 col-xl-6">
+            <div class="section-card">
+                <div class="section-header">
+                    <h5><i class="bi bi-pie-chart me-2"></i>Borrowing Statistics</h5>
+                    <p>Issued, returned and overdue borrowing records</p>
+                </div>
+                <div class="chart-body">
+                    <canvas id="borrowingChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12">
+            <div class="section-card">
+                <div class="section-header">
+                    <h5><i class="bi bi-people me-2"></i>User Statistics</h5>
+                    <p>Registered members, librarians and administrators</p>
+                </div>
+                <div class="chart-body">
+                    <canvas id="userChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+
+    <!-- Category Summary -->
+    <div class="row g-3 mb-4">
+        <div class="col-12 col-xl-5">
+            <div class="section-card">
+                <div class="section-header">
+                    <h5><i class="bi bi-collection me-2"></i>Category Summary</h5>
+                    <p>Book count by library category</p>
+                </div>
+
+                {% for category in category_summary %}
+                    <div class="category-row">
+                        <div class="d-flex justify-content-between align-items-center gap-3">
+                            <span class="category-name">
+                                {{ category.category_name }}
+                            </span>
+                            <span class="category-count">
+                                {{ category.book_count }} books
+                            </span>
+                        </div>
+
+                        <div class="category-progress">
+                            <div class="category-progress-bar"
+                                 data-count="{{ category.book_count }}"
+                                 data-total="{{ total_books|default:0 }}">
+                            </div>
+                        </div>
+                    </div>
+                {% empty %}
+                    <div class="empty-state">
+                        <i class="bi bi-collection"></i>
+                        No category information available.
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+
+
+        <!-- User Status -->
+        <div class="col-12 col-xl-7">
+            <div class="section-card">
+                <div class="section-header">
+                    <h5><i class="bi bi-person-check me-2"></i>User Account Overview</h5>
+                    <p>Current account status across the library</p>
+                </div>
+
+                <div class="p-3 p-md-4">
+                    <div class="row g-3">
+
+                        <div class="col-6">
+                            <div class="report-card">
+                                <div class="stat-label">Active Users</div>
+                                <div class="stat-number">
+                                    {{ active_users|default:0 }}
+                                </div>
+                                <div class="text-success small mt-2">
+                                    <i class="bi bi-check-circle me-1"></i>
+                                    Active accounts
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-6">
+                            <div class="report-card">
+                                <div class="stat-label">Inactive Users</div>
+                                <div class="stat-number">
+                                    {{ inactive_users|default:0 }}
+                                </div>
+                                <div class="text-danger small mt-2">
+                                    <i class="bi bi-pause-circle me-1"></i>
+                                    Inactive accounts
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- Recent Borrowings -->
+    <div class="section-card mb-4">
+        <div class="section-header d-flex justify-content-between align-items-center flex-wrap gap-2">
+            <div>
+                <h5><i class="bi bi-clock-history me-2"></i>Recent Borrowing Records</h5>
+                <p>Latest 10 borrowing activities</p>
+            </div>
+            <a href="{% url 'borrowing_list' %}" class="btn btn-outline-primary btn-sm">
+                View All <i class="bi bi-arrow-right ms-1"></i>
+            </a>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table mb-0">
+                <thead>
+                    <tr>
+                        <th>Loan ID</th>
+                        <th>Member</th>
+                        <th>Book</th>
+                        <th>Issue Date</th>
+                        <th>Expected Return</th>
+                        <th>Actual Return</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for loan in recent_loans %}
+                        <tr>
+                            <td class="fw-semibold">#{{ loan.loan_id }}</td>
+
+                            <td>
+                                <div class="fw-semibold">
+                                    {{ loan.member.username }}
+                                </div>
+                                <small class="text-muted">
+                                    {{ loan.member.email|default:"—" }}
+                                </small>
+                            </td>
+
+                            <td>{{ loan.book.title }}</td>
+
+                            <td>{{ loan.issue_date|date:"d M Y" }}</td>
+
+                            <td>{{ loan.expected_return_date|date:"d M Y" }}</td>
+
+                            <td>
+                                {% if loan.actual_return_date %}
+                                    {{ loan.actual_return_date|date:"d M Y" }}
+                                {% else %}
+                                    —
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                {% if loan.status == 'Returned' %}
+                                    <span class="status-badge status-returned">
+                                        Returned
+                                    </span>
+                                {% elif loan.status == 'Issued' and loan.expected_return_date < now %}
+                                    <span class="status-badge status-overdue">
+                                        Overdue
+                                    </span>
+                                {% elif loan.status == 'Issued' %}
+                                    <span class="status-badge status-issued">
+                                        Issued
+                                    </span>
+                                {% else %}
+                                    <span class="status-badge status-issued">
+                                        {{ loan.status }}
+                                    </span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="7">
+                                <div class="empty-state">
+                                    <i class="bi bi-journal-x"></i>
+                                    No borrowing records found.
+                                </div>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
+
+{{ chart_data|json_script:"admin-report-chart-data" }}
+{% endblock %}
+
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+
+    const chartElement = document.getElementById('admin-report-chart-data');
+
+    if (!chartElement || typeof Chart === 'undefined') {
+        return;
+    }
+
+    const reportData = JSON.parse(chartElement.textContent);
+
+    const forestGreen = '#173F35';
+    const forestHover = '#245B4B';
+    const gold = '#D5B98C';
+    const red = '#DC2626';
+    const blue = '#6B91AD';
+
+    Chart.defaults.font.family = 'Inter, sans-serif';
+    Chart.defaults.color = '#68736D';
+
+    // Books by Category
+    const categoryCanvas = document.getElementById('categoryChart');
+
+    if (categoryCanvas) {
+        new Chart(categoryCanvas, {
+            type: 'bar',
+            data: {
+                labels: reportData.categories || [],
+                datasets: [{
+                    label: 'Number of Books',
+                    data: reportData.category_books || [],
+                    backgroundColor: forestGreen,
+                    hoverBackgroundColor: forestHover,
+                    borderRadius: 7,
+                    maxBarThickness: 48
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: { precision: 0 }
+                    },
+                    x: {
+                        grid: { display: false }
+                    }
+                }
+            }
+        });
+    }
+
+    // Borrowing Statistics
+    const borrowingCanvas = document.getElementById('borrowingChart');
+
+    if (borrowingCanvas) {
+        const loanLabels = reportData.loan_labels || [];
+        const loanValues = reportData.loan_values || [];
+
+        // Overdue loans are included in active/issued loans.
+        // Subtract them here to avoid counting them twice in the chart.
+        const issuedIndex = loanLabels.indexOf('Issued');
+        const overdueIndex = loanLabels.indexOf('Overdue');
+
+        if (issuedIndex !== -1 && overdueIndex !== -1) {
+            loanValues[issuedIndex] = Math.max(
+                0,
+                Number(loanValues[issuedIndex]) - Number(loanValues[overdueIndex])
+            );
+        }
+
+        new Chart(borrowingCanvas, {
+            type: 'doughnut',
+            data: {
+                labels: loanLabels,
+                datasets: [{
+                    data: loanValues,
+                    backgroundColor: [forestGreen, gold, red],
+                    borderWidth: 2,
+                    borderColor: '#FFFFFF',
+                    hoverOffset: 7
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                cutout: '63%',
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: {
+                            usePointStyle: true,
+                            padding: 18
+                        }
+                    }
+                }
+            }
+        });
+    }
+
+    // User Statistics
+    const userCanvas = document.getElementById('userChart');
+
+    if (userCanvas) {
+        new Chart(userCanvas, {
+            type: 'bar',
+            data: {
+                labels: reportData.user_labels || [],
+                datasets: [{
+                    label: 'Number of Users',
+                    data: reportData.user_values || [],
+                    backgroundColor: [forestGreen, gold, blue],
+                    borderRadius: 8,
+                    maxBarThickness: 90
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: { precision: 0 }
+                    },
+                    x: {
+                        grid: { display: false }
+                    }
+                }
+            }
+        });
+    }
+
+    // Category progress bars
+    document.querySelectorAll('.category-progress-bar').forEach(function (bar) {
+        const count = Number(bar.dataset.count || 0);
+        const total = Number(bar.dataset.total || 0);
+
+        const percentage = total > 0
+            ? Math.min(100, (count / total) * 100)
+            : 0;
+
+        bar.style.width = percentage + '%';
+    });
+
+});
+</script>
+
+<style>
+@media print {
+    .app-sidebar,
+    .app-topbar,
+    .app-footer,
+    .menu-toggle,
+    .report-heading button,
+    .section-header .btn {
+        display: none !important;
+    }
+
+    .app-main {
+        margin: 0 !important;
+    }
+
+    .page-content {
+        padding: 0 !important;
+    }
+
+    .report-card,
+    .section-card {
+        break-inside: avoid;
+        box-shadow: none;
+    }
+
+    body {
+        background: #fff !important;
+    }
+}
+</style>
+{% endblock %}

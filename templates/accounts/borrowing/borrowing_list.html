@@ -1,0 +1,820 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Borrowing Records | WiseDom Library{% endblock %}
+
+{% block extra_css %}
+<style>
+.borrowing-page {
+    max-width: 1550px;
+    margin: 0 auto;
+    padding: 25px 18px 40px;
+    color: #252A27;
+}
+
+.borrowing-heading {
+    color: #173F35;
+    font-size: 27px;
+    font-weight: 800;
+    margin-bottom: 6px;
+}
+
+.borrowing-subtitle {
+    color: #68736D;
+    font-size: 14px;
+    margin: 0;
+}
+
+.primary-action {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    padding: 10px 17px;
+    background: #173F35;
+    border: 1px solid #173F35;
+    border-radius: 9px;
+    color: #fff;
+    font-size: 13px;
+    font-weight: 700;
+    text-decoration: none;
+    transition: .2s ease;
+}
+
+.primary-action:hover {
+    background: #245B4B;
+    color: #fff;
+}
+
+.borrowing-card {
+    background: #fff;
+    border: 1px solid #E5E7E1;
+    border-radius: 16px;
+    box-shadow: 0 3px 14px rgba(23,63,53,.045);
+    overflow: hidden;
+}
+
+.filter-body {
+    padding: 22px;
+}
+
+.filter-label {
+    display: block;
+    color: #252A27;
+    font-size: 13px;
+    font-weight: 700;
+    margin-bottom: 7px;
+}
+
+.filter-control {
+    width: 100%;
+    min-height: 45px;
+    padding: 9px 12px;
+    border: 1px solid #DCE3DC;
+    border-radius: 9px;
+    background: #FAF8F2;
+    color: #252A27;
+    font-size: 13px;
+}
+
+.filter-control:focus {
+    border-color: #245B4B;
+    box-shadow: 0 0 0 3px rgba(36,91,75,.12);
+    outline: none;
+}
+
+.filter-button,
+.reset-button {
+    width: 100%;
+    min-height: 45px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    border-radius: 9px;
+    font-size: 13px;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.filter-button {
+    background: #173F35;
+    border: 1px solid #173F35;
+    color: #fff;
+}
+
+.filter-button:hover {
+    background: #245B4B;
+    color: #fff;
+}
+
+.reset-button {
+    background: #fff;
+    border: 1px solid #DCE3DC;
+    color: #53645B;
+}
+
+.reset-button:hover {
+    background: #F4F0E7;
+    color: #173F35;
+}
+
+.collection-header {
+    padding: 19px 22px;
+    background: #FAF8F2;
+    border-bottom: 1px solid #E5E7E1;
+}
+
+.collection-title {
+    color: #173F35;
+    font-size: 18px;
+    font-weight: 800;
+    margin-bottom: 4px;
+}
+
+.collection-subtitle {
+    color: #68736D;
+    font-size: 12px;
+    margin: 0;
+}
+
+.record-count {
+    display: inline-flex;
+    padding: 7px 12px;
+    border-radius: 30px;
+    background: #E8F0EA;
+    color: #173F35;
+    font-size: 12px;
+    font-weight: 800;
+    white-space: nowrap;
+}
+
+/* Category sections */
+.borrow-category-section {
+    margin: 22px;
+    padding: 21px;
+    border: 2px solid transparent;
+    border-radius: 17px;
+}
+
+/* 1. Teal */
+.borrow-category-section.category-tone-0 {
+    background: #D9F0EC;
+    border-color: #79C7B9;
+}
+
+/* 2. Orange */
+.borrow-category-section.category-tone-1 {
+    background: #FFF0DC;
+    border-color: #F0B66D;
+}
+
+/* 3. Indigo */
+.borrow-category-section.category-tone-2 {
+    background: #E5E7FA;
+    border-color: #A5A9E6;
+}
+
+/* 4. Pink */
+.borrow-category-section.category-tone-3 {
+    background: #FBE3EC;
+    border-color: #E9A5C0;
+}
+
+/* 5. Green */
+.borrow-category-section.category-tone-4 {
+    background: #E8F2D9;
+    border-color: #B0CC7B;
+}
+
+/* 6. Purple */
+.borrow-category-section.category-tone-5 {
+    background: #F0E4FA;
+    border-color: #C3A0E0;
+}
+
+/* 7. Sky blue */
+.borrow-category-section.category-tone-6 {
+    background: #DFF0FC;
+    border-color: #91C7EA;
+}
+
+/* 8. Yellow */
+.borrow-category-section.category-tone-7 {
+    background: #FFF5D6;
+    border-color: #E8CF78;
+}
+
+.category-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding-bottom: 14px;
+    margin-bottom: 18px;
+    border-bottom: 2px solid rgba(23,63,53,.20);
+}
+
+.category-heading h3 {
+    color: #173F35;
+    font-size: 23px;
+    font-weight: 850;
+    margin: 0;
+}
+
+.category-count {
+    background: rgba(255,255,255,.85);
+    color: #173F35;
+    padding: 6px 12px;
+    border-radius: 25px;
+    font-size: 12px;
+    font-weight: 800;
+}
+
+/* Book cards */
+.borrow-book-card {
+    margin-bottom: 18px;
+    padding: 19px;
+    border: 1px solid rgba(23,63,53,.16);
+    border-radius: 14px;
+    background: rgba(255,255,255,.65);
+    box-shadow: 0 3px 10px rgba(23,63,53,.045);
+}
+
+.borrow-book-card:last-child {
+    margin-bottom: 0;
+}
+
+/* Book card colour for each category */
+.category-tone-0 .borrow-book-card {
+    background: #BCE4DC;
+    border-color: #8BCFC1;
+}
+
+.category-tone-1 .borrow-book-card {
+    background: #F8D9B2;
+    border-color: #E9BD87;
+}
+
+.category-tone-2 .borrow-book-card {
+    background: #CCD0F1;
+    border-color: #A7AFE3;
+}
+
+.category-tone-3 .borrow-book-card {
+    background: #F3C7D8;
+    border-color: #E2A5BE;
+}
+
+.category-tone-4 .borrow-book-card {
+    background: #D2E5B5;
+    border-color: #AEC98B;
+}
+
+.category-tone-5 .borrow-book-card {
+    background: #DDC8F0;
+    border-color: #C0A2DE;
+}
+
+.category-tone-6 .borrow-book-card {
+    background: #BFDEF2;
+    border-color: #96C5E4;
+}
+
+.category-tone-7 .borrow-book-card {
+    background: #F3E4A9;
+    border-color: #DEC96F;
+}
+
+.book-info {
+    display: flex;
+    align-items: flex-start;
+    gap: 13px;
+    margin-bottom: 17px;
+}
+
+.book-icon {
+    width: 45px;
+    height: 45px;
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+    border-radius: 12px;
+    background: rgba(255,255,255,.78);
+    color: #173F35;
+    font-size: 21px;
+}
+
+.book-title {
+    color: #173F35;
+    font-size: 18px;
+    font-weight: 850;
+    margin: 0 0 5px;
+    overflow-wrap: anywhere;
+}
+
+.book-meta {
+    color: #46584D;
+    font-size: 13px;
+    margin: 0;
+}
+
+.book-id {
+    display: inline-block;
+    margin-top: 6px;
+    padding: 4px 9px;
+    border-radius: 20px;
+    background: rgba(255,255,255,.75);
+    color: #173F35;
+    font-size: 12px;
+    font-weight: 750;
+}
+
+/* Borrowed member list */
+.borrowed-list-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 10px;
+}
+
+.borrowed-list-heading h4 {
+    color: #173F35;
+    font-size: 15px;
+    font-weight: 850;
+    margin: 0;
+}
+
+.borrowed-list-heading span {
+    color: #53645B;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.member-list-wrapper {
+    overflow-x: auto;
+    border: 1px solid rgba(23,63,53,.13);
+    border-radius: 10px;
+    background: rgba(255,255,255,.78);
+}
+
+.member-list {
+    width: 100%;
+    min-width: 850px;
+    margin: 0;
+    border-collapse: collapse;
+}
+
+.member-list th {
+    padding: 12px 13px;
+    background: rgba(255,255,255,.75);
+    color: #53645B;
+    border-bottom: 1px solid rgba(23,63,53,.13);
+    font-size: 11px;
+    font-weight: 850;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+.member-list td {
+    padding: 13px;
+    color: #3D4841;
+    border-bottom: 1px solid rgba(23,63,53,.10);
+    font-size: 13px;
+    vertical-align: middle;
+}
+
+.member-list tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+.member-list tbody tr:hover {
+    background: rgba(255,255,255,.65);
+}
+
+.member-name {
+    color: #252A27;
+    font-size: 14px;
+    font-weight: 800;
+}
+
+.member-email {
+    display: block;
+    color: #68736D;
+    font-size: 11px;
+    margin-top: 4px;
+    overflow-wrap: anywhere;
+}
+
+.loan-id {
+    color: #173F35;
+    font-size: 13px;
+    font-weight: 850;
+}
+
+.date-value {
+    white-space: nowrap;
+    font-size: 12px;
+}
+
+.muted-value {
+    color: #89928C;
+    font-size: 12px;
+}
+
+.status-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 6px 10px;
+    border-radius: 25px;
+    font-size: 11px;
+    font-weight: 800;
+    white-space: nowrap;
+}
+
+.status-returned {
+    background: #E7F5EB;
+    color: #16713B;
+}
+
+.status-overdue {
+    background: #FCE9E7;
+    color: #B42318;
+}
+
+.status-issued {
+    background: #E8F0EA;
+    color: #173F35;
+}
+
+.status-other {
+    background: #F0F1EF;
+    color: #68736D;
+}
+
+.return-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    min-height: 34px;
+    padding: 7px 11px;
+    background: #173F35;
+    border: 1px solid #173F35;
+    border-radius: 7px;
+    color: #fff;
+    font-size: 12px;
+    font-weight: 750;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.return-button:hover {
+    background: #245B4B;
+    color: #fff;
+}
+
+.completed-label {
+    color: #68736D;
+    font-size: 12px;
+    white-space: nowrap;
+}
+
+.empty-state {
+    padding: 55px 20px;
+    text-align: center;
+    color: #68736D;
+}
+
+.empty-state i {
+    display: block;
+    color: #9BA99F;
+    font-size: 38px;
+    margin-bottom: 12px;
+}
+
+.empty-state h3 {
+    color: #173F35;
+    font-size: 17px;
+    font-weight: 800;
+}
+
+.empty-state p {
+    font-size: 13px;
+    margin: 0;
+}
+
+@media (max-width: 767px) {
+    .borrowing-page {
+        padding: 20px 10px 30px;
+    }
+
+    .borrowing-heading {
+        font-size: 23px;
+    }
+
+    .primary-action {
+        width: 100%;
+    }
+
+    .filter-body {
+        padding: 16px;
+    }
+
+    .borrow-category-section {
+        margin: 13px;
+        padding: 14px;
+    }
+
+    .category-heading h3 {
+        font-size: 20px;
+    }
+
+    .borrow-book-card {
+        padding: 14px;
+    }
+
+    .member-list {
+        min-width: 850px;
+    }
+}
+</style>
+{% endblock %}
+
+
+{% block content %}
+<div class="borrowing-page">
+
+    <!-- Page Header -->
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+        <div>
+            <h1 class="borrowing-heading">Borrowing Management</h1>
+            <p class="borrowing-subtitle">
+                Browse borrowed books by category and see which members borrowed each book.
+            </p>
+        </div>
+
+        <a href="{% url 'issue_book' %}" class="primary-action">
+            <i class="bi bi-plus-circle"></i>
+            Issue a Book
+        </a>
+    </div>
+
+
+    <!-- Search and Filter -->
+    <div class="borrowing-card mb-4">
+        <div class="filter-body">
+            <form method="get" action="{% url 'borrowing_list' %}">
+                <div class="row g-3 align-items-end">
+
+                    <div class="col-12 col-md-7">
+                        <label for="borrowingSearch" class="filter-label">
+                            Search Records
+                        </label>
+                        <input
+                            type="search"
+                            id="borrowingSearch"
+                            name="q"
+                            class="filter-control"
+                            placeholder="Member username, book title or author..."
+                            value="{{ query }}">
+                    </div>
+
+                    <div class="col-12 col-md-3">
+                        <label for="borrowingStatus" class="filter-label">
+                            Borrowing Status
+                        </label>
+                        <select name="status"
+                                id="borrowingStatus"
+                                class="filter-control">
+                            <option value="">All Records</option>
+                            <option value="Issued" {% if selected_status == 'Issued' %}selected{% endif %}>Issued</option>
+                            <option value="Returned" {% if selected_status == 'Returned' %}selected{% endif %}>Returned</option>
+                            <option value="Overdue" {% if selected_status == 'Overdue' %}selected{% endif %}>Overdue</option>
+                        </select>
+                    </div>
+
+                    <div class="col-6 col-md-1">
+                        <button type="submit" class="filter-button">
+                            <i class="bi bi-funnel"></i>
+                            Filter
+                        </button>
+                    </div>
+
+                    <div class="col-6 col-md-1">
+                        <a href="{% url 'borrowing_list' %}" class="reset-button">
+                            <i class="bi bi-arrow-counterclockwise"></i>
+                            Reset
+                        </a>
+                    </div>
+
+                </div>
+            </form>
+        </div>
+    </div>
+
+
+    <!-- Category-wise Borrowing Collection -->
+    <div class="borrowing-card">
+
+        <div class="collection-header d-flex justify-content-between align-items-center flex-wrap gap-2">
+            <div>
+                <h2 class="collection-title">
+                    <i class="bi bi-collection me-2"></i>
+                    Borrowing Collection
+                </h2>
+                <p class="collection-subtitle">
+                    Books are grouped by category, with their borrowing members listed below.
+                </p>
+            </div>
+
+            <span class="record-count">
+                {{ borrowings|length }} borrowing record(s)
+            </span>
+        </div>
+
+
+        {% for category in category_groups %}
+
+            {% cycle '0' '1' '2' '3' '4' '5' '6' '7' as category_tone silent %}
+
+            <section class="borrow-category-section category-tone-{{ category_tone }}"
+                     data-category="{{ category.name }}">
+
+                <div class="category-heading">
+                    <h3>
+                        <i class="bi bi-bookmarks me-2"></i>
+                        {{ category.name }}
+                    </h3>
+
+                    <span class="category-count">
+                        {{ category.books|length }} book(s)
+                    </span>
+                </div>
+
+
+                {% for book_group in category.books %}
+
+                    <article class="borrow-book-card">
+
+                        <div class="book-info">
+                            <div class="book-icon">
+                                <i class="bi bi-book-half"></i>
+                            </div>
+
+                            <div>
+                                <h4 class="book-title">
+                                    {{ book_group.book.title }}
+                                </h4>
+
+                                <p class="book-meta">
+                                    <i class="bi bi-person me-1"></i>
+                                    {{ book_group.book.author }}
+                                </p>
+
+                                <span class="book-id">
+                                    Book ID: {{ book_group.book.book_id }}
+                                </span>
+                            </div>
+                        </div>
+
+
+                        <div class="borrowed-list-heading">
+                            <h4>
+                                <i class="bi bi-people me-1"></i>
+                                Borrowed By
+                            </h4>
+
+                            <span>
+                                {{ book_group.loans|length }} borrowing record(s)
+                            </span>
+                        </div>
+
+
+                        <div class="member-list-wrapper">
+                            <table class="member-list">
+                                <thead>
+                                    <tr>
+                                        <th>Loan ID</th>
+                                        <th>Member</th>
+                                        <th>Issue Date</th>
+                                        <th>Due Date</th>
+                                        <th>Return Date</th>
+                                        <th>Status</th>
+                                        <th>Action</th>
+                                    </tr>
+                                </thead>
+
+                                <tbody>
+                                    {% for loan in book_group.loans %}
+                                    <tr>
+
+                                        <td>
+                                            <span class="loan-id">#{{ loan.loan_id }}</span>
+                                        </td>
+
+                                        <td>
+                                            <span class="member-name">
+                                                {{ loan.member.username }}
+                                            </span>
+                                            <span class="member-email">
+                                                {{ loan.member.email }}
+                                            </span>
+                                        </td>
+
+                                        <td>
+                                            <span class="date-value">
+                                                {{ loan.issue_date|date:"d M Y" }}
+                                            </span>
+                                        </td>
+
+                                        <td>
+                                            <span class="date-value">
+                                                {{ loan.expected_return_date|date:"d M Y" }}
+                                            </span>
+                                        </td>
+
+                                        <td>
+                                            {% if loan.actual_return_date %}
+                                                <span class="date-value">
+                                                    {{ loan.actual_return_date|date:"d M Y" }}
+                                                </span>
+                                            {% else %}
+                                                <span class="muted-value">Not returned</span>
+                                            {% endif %}
+                                        </td>
+
+                                        <td>
+                                            {% if loan.status == 'Returned' %}
+                                                <span class="status-badge status-returned">
+                                                    <i class="bi bi-check-circle me-1"></i>
+                                                    Returned
+                                                </span>
+
+                                            {% elif loan.status == 'Issued' and loan.expected_return_date < today %}
+                                                <span class="status-badge status-overdue">
+                                                    <i class="bi bi-exclamation-circle me-1"></i>
+                                                    Overdue
+                                                </span>
+
+                                            {% elif loan.status == 'Issued' %}
+                                                <span class="status-badge status-issued">
+                                                    <i class="bi bi-book me-1"></i>
+                                                    Issued
+                                                </span>
+
+                                            {% else %}
+                                                <span class="status-badge status-other">
+                                                    {{ loan.status }}
+                                                </span>
+                                            {% endif %}
+                                        </td>
+
+                                        <td>
+                                            {% if loan.status == 'Issued' and not loan.actual_return_date %}
+                                                <form method="post"
+                                                      action="{% url 'return_book' loan.loan_id %}"
+                                                      onsubmit="return confirm('Confirm that this book has been returned?');">
+                                                    {% csrf_token %}
+                                                    <button type="submit" class="return-button">
+                                                        <i class="bi bi-arrow-return-left"></i>
+                                                        Return
+                                                    </button>
+                                                </form>
+                                            {% else %}
+                                                <span class="completed-label">
+                                                    <i class="bi bi-check2-circle me-1"></i>
+                                                    Completed
+                                                </span>
+                                            {% endif %}
+                                        </td>
+
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+
+                    </article>
+
+                {% endfor %}
+
+            </section>
+
+        {% empty %}
+
+            <div class="empty-state">
+                <i class="bi bi-journal-x"></i>
+                <h3>No borrowing records found</h3>
+                <p>Try another search or change your borrowing status filter.</p>
+            </div>
+
+        {% endfor %}
+
+    </div>
+</div>
+{% endblock %}
