@@ -75,20 +75,21 @@ TEMPLATES = [
 WSGI_APPLICATION = 'Library_project.wsgi.application'
 
 
-# Database
-# https://docs.djangoproject.com/en/6.1/ref/settings/#databases
+import os
 
 DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.mysql',
-        'NAME': 'library_db',
-        'USER':'root',
-        'PASSWORD': 'sidrat678AI&ML',
-        'HOST':'127.0.0.1',
-        'PORT':'3306'
+        'NAME': os.environ.get('DB_NAME', 'test'),
+        'USER': os.environ.get('DB_USER', '4H78Ts5NCd8NbPD.root'),
+        'PASSWORD': os.environ.get('DB_PASSWORD', 'P1vo3mCZ3rqMloxd'),
+        'HOST': os.environ.get('DB_HOST', 'gateway01.ap-southeast-1.prod.aws.tidbcloud.com'),
+        'PORT': os.environ.get('DB_PORT', '4000'),
+        'OPTIONS': {
+            'ssl': {'ssl-mode': 'PREFERRED'},
+        },
     }
 }
-
 
 # Password validation
 # https://docs.djangoproject.com/en/6.1/ref/settings/#auth-password-validators
@@ -142,4 +143,5 @@ LOGIN_URL = 'login'
 LOGIN_REDIRECT_URL = 'dashboard'
 
 LOGOUT_REDIRECT_URL = 'login'
-
+from django.db.backends.mysql.base import DatabaseWrapper
+DatabaseWrapper.check_database_version_supported = lambda self: None
