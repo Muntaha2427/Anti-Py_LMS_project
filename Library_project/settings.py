@@ -26,7 +26,15 @@ SECRET_KEY = 'django-insecure-17ixgsl#p_7&+2!dstbeb+d2l94ymzajwpqush%*b2*n%h+175
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = [
+    'anti-py-lms-project.onrender.com',
+    'localhost',
+    '127.0.0.1',
+]
+
+CSRF_TRUSTED_ORIGINS = [
+    'https://anti-py-lms-project.onrender.com',
+]
 
 
 # Application definition
