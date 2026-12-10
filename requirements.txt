@@ -1,2 +1,2 @@
 Django==6.1.3
-PyMyAQL==1.2.4
+PyMySQL==1.2.4
