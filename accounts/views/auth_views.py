@@ -6,7 +6,7 @@ from django.contrib.auth.models import User as AuthUser
 from django.db import transaction
 from django.utils import timezone
 from django.shortcuts import render
-from library_app.models import Book, User as LibraryUser, Borrowing, Category
+from library_app.models import Book, User as LibraryUser, Borrowing, Category,Member
 
 
 def welcome(request):
@@ -36,15 +36,15 @@ def welcome(request):
 
 
 def register(request):
-
     if request.method == 'POST':
-
+        first_name = request.POST.get('first_name', '').strip()
+        last_name = request.POST.get('last_name', '').strip()
         username = request.POST.get('username', '').strip()
         email = request.POST.get('email', '').strip()
         password = request.POST.get('password', '')
         confirm_password = request.POST.get('confirm_password', '')
 
-        if not username or not email or not password:
+        if not first_name or not last_name or not username or not email or not password:
             messages.error(request, 'All fields are required.')
             return redirect('register')
 
@@ -53,10 +53,7 @@ def register(request):
             return redirect('register')
 
         if len(password) < 8:
-            messages.error(
-                request,
-                'Password must be at least 8 characters.'
-            )
+            messages.error(request, 'Password must be at least 8 characters.')
             return redirect('register')
 
         if AuthUser.objects.filter(username=username).exists():
@@ -70,13 +67,17 @@ def register(request):
         try:
             with transaction.atomic():
 
+                # Django authentication user
                 auth_user = AuthUser.objects.create_user(
                     username=username,
                     email=email,
-                    password=password
+                    password=password,
+                    first_name=first_name,
+                    last_name=last_name
                 )
 
-                LibraryUser.objects.create(
+                # Library profile
+                library_user = LibraryUser.objects.create(
                     username=username,
                     email=email,
                     password=auth_user.password,
@@ -85,10 +86,22 @@ def register(request):
                     is_active=True,
                     is_staff=False,
                     is_superuser=False,
-                    first_name='',
-                    last_name='',
+                    first_name=first_name,
+                    last_name=last_name,
                     date_joined=timezone.now(),
                     auth_user_id=auth_user.id
+                )
+
+                # New Member table
+                Member.objects.create(
+                    user_id=library_user.id,
+                    first_name=library_user.first_name,
+                    last_name=library_user.last_name,
+                    address=library_user.address,
+                    email=library_user.email,
+                    username=library_user.username,
+                    account_status='Active',
+                    date_joined=library_user.date_joined
                 )
 
             messages.success(
@@ -97,10 +110,10 @@ def register(request):
             )
             return redirect('login')
 
-        except Exception:
+        except Exception as e:
             messages.error(
                 request,
-                'Registration failed. Please check the database.'
+                f'Registration failed: {str(e)}'
             )
             return redirect('register')
 
